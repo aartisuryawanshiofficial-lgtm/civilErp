@@ -1,0 +1,10 @@
+{
+  "name": "shivbuildcon/website",
+  "description": "Shivbuildcon construction company website",
+  "require": {
+    "phpmailer/phpmailer": "^6.9"
+  },
+  "config": {
+    "optimize-autoloader": true
+  }
+}
