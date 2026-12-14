@@ -11,8 +11,12 @@ import { customersRouter } from './routes/customers.routes'
 import { customerDocumentsRouter, documentsRouter } from './routes/documents.routes'
 import { customerPaymentsRouter, paymentsRouter } from './routes/payments.routes'
 import { customerExpensesRouter, expensesRouter } from './routes/expenses.routes'
+import { officeExpensesRouter } from './routes/officeExpenses.routes'
 import { customerVisitsRouter, visitsRouter } from './routes/visits.routes'
 import { galleryRouter } from './routes/gallery.routes'
+import { artistsRouter } from './routes/artists.routes'
+import { vendorsRouter } from './routes/vendors.routes'
+import { packagesRouter } from './routes/packages.routes'
 import { leadsRouter } from './routes/leads.routes'
 import { publicSiteRouter } from './routes/publicSite.routes'
 import { promptsRouter } from './routes/prompts.routes'
@@ -81,8 +85,12 @@ v1.use('/customers/:customerId/visits', customerVisitsRouter)
 v1.use('/documents', documentsRouter)
 v1.use('/payments', paymentsRouter)
 v1.use('/expenses', expensesRouter)
+v1.use('/office-expenses', officeExpensesRouter)
 v1.use('/visits', visitsRouter)
 v1.use('/gallery', galleryRouter)
+v1.use('/artists', artistsRouter)
+v1.use('/vendors', vendorsRouter)
+v1.use('/packages', packagesRouter)
 v1.use('/leads', leadsRouter)
 v1.use('/prompts', promptsRouter)
 v1.use('/dashboard', dashboardRouter)

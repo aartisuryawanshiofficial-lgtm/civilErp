@@ -2,12 +2,13 @@ import { Router } from 'express'
 import { SavedPrompt } from '../models'
 import { authenticate } from '../middleware/authenticate'
 import { requireRole, resolveFirmId } from '../middleware/requireRole'
+import { requireFeature } from '../middleware/requireFeature'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, notFound } from '../utils/httpError'
 
 export const promptsRouter = Router()
 // Matches frontend App.tsx: /admin/prompt-library is admin-only.
-promptsRouter.use(authenticate, requireRole('admin', 'super_admin'))
+promptsRouter.use(authenticate, requireRole('admin', 'super_admin'), requireFeature('promptLibrary'))
 
 promptsRouter.get(
   '/',

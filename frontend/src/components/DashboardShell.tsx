@@ -5,6 +5,7 @@ import { useFirm } from '../context/FirmContext'
 import { navByRole } from '../data/navigation'
 import { initials } from '../lib/firms'
 import { listLeads } from '../lib/leads'
+import InstallAppMenu from './InstallAppMenu'
 import Sidebar from './Sidebar'
 
 const PLATFORM_COLOR = '#4338ca'
@@ -56,10 +57,22 @@ export default function DashboardShell({ title, children }: DashboardShellProps)
 
   const brandName = firm?.name ?? 'Civil ERP'
   const brandColor = firm?.primaryColor ?? PLATFORM_COLOR
-  const items = user ? navByRole[user.role] : []
+  // `firm.features` is null when the firm is unrestricted (no Package
+  // assigned, or this is super_admin who has no single firm) — only an
+  // array actually narrows what's shown. Staff additionally need their own
+  // permission for any item that carries a staffPermissionKey.
+  const items = user
+    ? navByRole[user.role].filter((item) => {
+        if (item.featureKey && firm?.features && !firm.features.includes(item.featureKey)) return false
+        if (item.staffPermissionKey && user.role === 'staff' && user.permissions && !user.permissions[item.staffPermissionKey]) {
+          return false
+        }
+        return true
+      })
+    : []
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="safe-bottom flex min-h-screen bg-slate-50">
       <Sidebar
         brandName={brandName}
         brandColor={brandColor}
@@ -70,7 +83,7 @@ export default function DashboardShell({ title, children }: DashboardShellProps)
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="sticky top-0 z-20">
+        <div className="safe-top sticky top-0 z-20">
           {newLeadCount > 0 && (
             <button
               type="button"
@@ -107,6 +120,7 @@ export default function DashboardShell({ title, children }: DashboardShellProps)
                 </div>
                 <span className="text-slate-600">{user?.name}</span>
               </div>
+              <InstallAppMenu />
               <button
                 type="button"
                 onClick={handleLogout}

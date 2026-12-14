@@ -9,7 +9,7 @@ interface ModalProps {
 
 export default function Modal({ title, onClose, children, wide }: ModalProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 pt-10 sm:pt-16">
+    <div className="safe-top safe-bottom fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 pt-10 sm:pt-16">
       <button type="button" aria-label="Dismiss dialog" className="fixed inset-0 bg-black/40" onClick={onClose} />
       <div
         className={`relative w-full ${wide ? 'max-w-2xl' : 'max-w-md'} rounded-xl bg-white p-6 shadow-xl dark:bg-slate-900`}

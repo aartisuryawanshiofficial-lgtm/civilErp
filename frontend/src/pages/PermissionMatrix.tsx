@@ -13,6 +13,10 @@ const permissionColumns: { key: keyof StaffPermissions; label: string }[] = [
   { key: 'editPayments', label: 'Record Payments' },
   { key: 'uploadDocuments', label: 'Upload Documents' },
   { key: 'manageGallery', label: 'Manage Gallery' },
+  { key: 'viewLeads', label: 'See Leads' },
+  { key: 'viewScheduling', label: 'See Scheduling' },
+  { key: 'viewVastuShastra', label: 'See Vastu Shastra' },
+  { key: 'manageOfficeExpenses', label: 'Office Expenses' },
 ]
 
 export default function PermissionMatrix() {
@@ -90,7 +94,7 @@ export default function PermissionMatrix() {
         <p className="mt-6 text-sm text-slate-400">Loading…</p>
       ) : (
         <div className="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[1040px] text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50">
                 <th className="px-4 py-3 font-semibold text-slate-600">Staff member</th>

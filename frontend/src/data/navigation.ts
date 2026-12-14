@@ -1,4 +1,6 @@
 import type { RoleCode } from './demoAccounts'
+import type { FeatureKey } from './features'
+import type { StaffPermissions } from '../lib/staffPermissions'
 
 export type IconName =
   | 'home'
@@ -17,32 +19,48 @@ export type IconName =
   | 'compass'
   | 'inbox'
   | 'wallet'
+  | 'palette'
+  | 'package'
+  | 'layers'
+  | 'receipt'
 
 export interface NavItem {
   label: string
   to?: string
   icon: IconName
   disabled?: boolean
+  // Hidden for every role if the firm's assigned Package doesn't include
+  // this module — see requireFeature.ts on the backend and DashboardShell's
+  // nav filtering for the matching frontend check.
+  featureKey?: FeatureKey
+  // Staff-only: also hidden if that staff member's own permission is off —
+  // lets an admin decide per staff member "as per his desire" which of
+  // these modules they can see, on top of whatever the firm's plan allows.
+  staffPermissionKey?: keyof StaffPermissions
 }
 
 export const navByRole: Record<RoleCode, NavItem[]> = {
   super_admin: [
     { label: 'Dashboard', to: '/super-admin', icon: 'home' },
     { label: 'Firms', to: '/super-admin/firms', icon: 'building' },
+    { label: 'Packages', to: '/super-admin/packages', icon: 'layers' },
     { label: 'Platform Reports', to: '/super-admin/reports', icon: 'bar-chart' },
-    { label: 'Website Content', to: '/super-admin/website', icon: 'globe' },
   ],
   admin: [
     { label: 'Dashboard', to: '/admin', icon: 'home' },
-    { label: 'Leads', to: '/admin/leads', icon: 'inbox' },
+    { label: 'Leads', to: '/admin/leads', icon: 'inbox', featureKey: 'leads' },
     { label: 'Customers', to: '/customers', icon: 'users' },
-    { label: 'Design Gallery', to: '/admin/gallery', icon: 'image' },
-    { label: 'AI Prompt Library', to: '/admin/prompt-library', icon: 'sparkles' },
-    { label: 'Vastu Shastra Rules', to: '/admin/vastu-shastra', icon: 'compass' },
-    { label: 'Payments & Accounting', to: '/admin/payments', icon: 'credit-card' },
-    { label: 'Site Expenses', to: '/admin/expenses', icon: 'wallet' },
-    { label: 'Documents', to: '/admin/documents', icon: 'file-text' },
-    { label: 'Scheduling', to: '/admin/scheduling', icon: 'calendar' },
+    { label: 'Design Gallery', to: '/admin/gallery', icon: 'image', featureKey: 'gallery' },
+    { label: 'Artists', to: '/admin/artists', icon: 'palette', featureKey: 'artists' },
+    { label: 'Material Vendors', to: '/admin/vendors', icon: 'package', featureKey: 'vendors' },
+    { label: 'AI Prompt Library', to: '/admin/prompt-library', icon: 'sparkles', featureKey: 'promptLibrary' },
+    { label: 'Vastu Shastra Rules', to: '/admin/vastu-shastra', icon: 'compass', featureKey: 'vastuShastra' },
+    { label: 'Payments & Accounting', to: '/admin/payments', icon: 'credit-card', featureKey: 'payments' },
+    { label: 'Site Expenses', to: '/admin/expenses', icon: 'wallet', featureKey: 'expenses' },
+    { label: 'Office Expenses', to: '/admin/office-expenses', icon: 'receipt', featureKey: 'officeExpenses' },
+    { label: 'Documents', to: '/admin/documents', icon: 'file-text', featureKey: 'documents' },
+    { label: 'Scheduling', to: '/admin/scheduling', icon: 'calendar', featureKey: 'scheduling' },
+    { label: 'Website Content', to: '/admin/website', icon: 'globe', featureKey: 'websiteContent' },
     { label: 'Staff', to: '/admin/staff', icon: 'user-check' },
     { label: 'Permission Matrix', to: '/admin/permissions', icon: 'shield' },
     { label: 'Reports', to: '/admin/reports', icon: 'bar-chart' },
@@ -50,10 +68,17 @@ export const navByRole: Record<RoleCode, NavItem[]> = {
   ],
   staff: [
     { label: 'Dashboard', to: '/staff', icon: 'home' },
-    { label: 'Leads', to: '/staff/leads', icon: 'inbox' },
+    { label: 'Leads', to: '/staff/leads', icon: 'inbox', featureKey: 'leads', staffPermissionKey: 'viewLeads' },
     { label: 'Customers', to: '/customers', icon: 'users' },
-    { label: 'Site Visits', to: '/staff/scheduling', icon: 'calendar' },
-    { label: 'Design Gallery', to: '/staff/gallery', icon: 'image' },
-    { label: 'Vastu Shastra Rules', to: '/staff/vastu-shastra', icon: 'compass' },
+    { label: 'Site Visits', to: '/staff/scheduling', icon: 'calendar', featureKey: 'scheduling', staffPermissionKey: 'viewScheduling' },
+    { label: 'Design Gallery', to: '/staff/gallery', icon: 'image', featureKey: 'gallery' },
+    { label: 'Vastu Shastra Rules', to: '/staff/vastu-shastra', icon: 'compass', featureKey: 'vastuShastra', staffPermissionKey: 'viewVastuShastra' },
+    {
+      label: 'Office Expenses',
+      to: '/staff/office-expenses',
+      icon: 'receipt',
+      featureKey: 'officeExpenses',
+      staffPermissionKey: 'manageOfficeExpenses',
+    },
   ],
 }

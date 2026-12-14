@@ -3,13 +3,14 @@ import { CustomerDocument, Customer } from '../models'
 import { authenticate } from '../middleware/authenticate'
 import { requireRole, resolveFirmId } from '../middleware/requireRole'
 import { requirePermission } from '../middleware/requirePermission'
+import { requireFeature } from '../middleware/requireFeature'
 import { upload, uploadedFileUrl } from '../middleware/upload'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, notFound } from '../utils/httpError'
 
 // Mounted at /api/v1/customers/:customerId/documents
 export const customerDocumentsRouter = Router({ mergeParams: true })
-customerDocumentsRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'))
+customerDocumentsRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'), requireFeature('documents'))
 
 async function assertCustomerInFirm(customerId: string, firmId: string) {
   const customer = await Customer.findOne({ where: { id: customerId, firmId } })
@@ -61,7 +62,7 @@ customerDocumentsRouter.post(
 
 // Mounted at /api/v1/documents
 export const documentsRouter = Router()
-documentsRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'))
+documentsRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'), requireFeature('documents'))
 
 documentsRouter.get(
   '/',

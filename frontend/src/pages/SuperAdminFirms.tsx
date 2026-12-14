@@ -7,6 +7,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import { useFirm } from '../context/FirmContext'
 import { createUser, getFirmAdmin, updateUser, type AuthUser } from '../lib/auth'
 import type { Firm } from '../lib/firms'
+import { listPackages, type Package } from '../lib/packages'
 
 // Not meant to be memorable — it's shown once to the super admin to relay
 // to the firm's admin as a temporary password.
@@ -259,10 +260,16 @@ function EditFirmModal({
   const [name, setName] = useState(firm.name)
   const [color, setColor] = useState(firm.primaryColor)
   const [domain, setDomain] = useState(firm.domain ?? '')
+  const [packageId, setPackageId] = useState(firm.packageId ?? '')
+  const [packages, setPackages] = useState<Package[]>([])
   const [logoUrl, setLogoUrl] = useState(firm.logoUrl)
   const [uploading, setUploading] = useState(false)
   const [logoError, setLogoError] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    listPackages().then(setPackages).catch(() => setPackages([]))
+  }, [])
 
   const [siteKey, setSiteKey] = useState(firm.siteApiKey ?? null)
   const [keyBusy, setKeyBusy] = useState(false)
@@ -335,7 +342,7 @@ function EditFirmModal({
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    onSave({ name, primaryColor: color, domain: domain.trim() || null })
+    onSave({ name, primaryColor: color, domain: domain.trim() || null, packageId: packageId || null })
   }
 
   return (
@@ -411,6 +418,22 @@ function EditFirmModal({
           <span className="mt-1 block text-xs text-slate-400">
             Informational only, for your own reference — where this firm's site is actually deployed. It does not
             grant access; the site key below is what the deployed site actually authenticates with.
+          </span>
+        </label>
+
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Package</span>
+          <select value={packageId} onChange={(e) => setPackageId(e.target.value)} className="input">
+            <option value="">Unrestricted (no package — every module enabled)</option>
+            {packages.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          <span className="mt-1 block text-xs text-slate-400">
+            Decides which optional modules this firm's admin/staff can see. Manage packages from Super Admin &gt;
+            Packages.
           </span>
         </label>
 

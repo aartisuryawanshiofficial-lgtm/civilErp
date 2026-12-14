@@ -3,6 +3,7 @@ import { GalleryItem } from '../models'
 import { authenticate } from '../middleware/authenticate'
 import { requireRole, resolveFirmId } from '../middleware/requireRole'
 import { requirePermission } from '../middleware/requirePermission'
+import { requireFeature } from '../middleware/requireFeature'
 import { upload, uploadedFileUrl } from '../middleware/upload'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, notFound } from '../utils/httpError'
@@ -15,7 +16,7 @@ const TAG_FIELDS = ['bhk', 'plotType', 'plotSize', 'structureType', 'usageType',
 
 // Mounted at /api/v1/gallery
 export const galleryRouter = Router()
-galleryRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'))
+galleryRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'), requireFeature('gallery'))
 
 galleryRouter.get(
   '/',

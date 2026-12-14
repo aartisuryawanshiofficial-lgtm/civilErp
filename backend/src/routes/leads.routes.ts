@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { Lead } from '../models'
 import { authenticate } from '../middleware/authenticate'
 import { requireRole, resolveFirmId } from '../middleware/requireRole'
+import { requireFeature } from '../middleware/requireFeature'
 import { asyncHandler } from '../utils/asyncHandler'
 import { notFound } from '../utils/httpError'
 
@@ -11,7 +12,7 @@ import { notFound } from '../utils/httpError'
 
 // Mounted at /api/v1/leads — the admin-panel Leads inbox.
 export const leadsRouter = Router()
-leadsRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'))
+leadsRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'), requireFeature('leads'))
 
 leadsRouter.get(
   '/',

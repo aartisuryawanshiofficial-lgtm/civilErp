@@ -181,7 +181,8 @@ export default function Expenses() {
                   {c.name} <span className="font-normal text-slate-400">· {c.area}</span>
                 </p>
                 <p className="text-xs text-slate-400">
-                  {c.materialSupply ?? 'Material supply not set'} · Contract {formatMoney(c.contractValue)}
+                  {/* This page is admin-only, so contractValue is never actually masked (null) here */}
+                  {c.materialSupply ?? 'Material supply not set'} · Contract {formatMoney(c.contractValue ?? 0)}
                 </p>
               </div>
               <button
@@ -331,7 +332,7 @@ export default function Expenses() {
                 {customerMap.get(customerId)?.name ?? 'Customer'} — profit / loss
               </h3>
               {summary?.customers[0] && (
-                <div className="mt-3 grid grid-cols-3 gap-3 text-sm">
+                <div className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
                   <div>
                     <p className="text-xs text-slate-400">Contract value</p>
                     <p className="font-semibold text-slate-900 dark:text-white">{formatMoney(summary.customers[0].contractValue)}</p>

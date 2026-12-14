@@ -4,8 +4,11 @@ import { useFirm } from '../context/FirmContext'
 import { getWebsiteContent, saveWebsiteContent, type WebsiteContent as WebsiteContentType } from '../lib/websiteContent'
 import { newId } from '../lib/id'
 
+// /admin/website — always this admin's own single firm. Website Content
+// management lives only here now, not under Super Admin: a firm's own
+// admin manages their own public site directly.
 export default function WebsiteContent() {
-  const { firms } = useFirm()
+  const { firm } = useFirm()
   const [firmId, setFirmId] = useState('')
   const [content, setContent] = useState<WebsiteContentType | null>(null)
   const [heroImageFile, setHeroImageFile] = useState<File | null>(null)
@@ -16,12 +19,12 @@ export default function WebsiteContent() {
   const [error, setError] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // `firms` loads asynchronously (a fetch, not instant) — default-select the
-  // first firm once it arrives, rather than only at this component's first
-  // render when the list is still empty.
+  // `firm` loads asynchronously (a fetch, not instant) — default-select
+  // once it arrives, rather than only at this component's first render
+  // while it's still empty.
   useEffect(() => {
-    if (!firmId && firms.length > 0) setFirmId(firms[0].id)
-  }, [firms, firmId])
+    if (!firmId && firm) setFirmId(firm.id)
+  }, [firm, firmId])
 
   useEffect(() => {
     if (!firmId) return
@@ -52,7 +55,7 @@ export default function WebsiteContent() {
 
   if (!firmId) {
     return (
-      <DashboardShell title="Super Admin">
+      <DashboardShell title="Admin">
         <p className="mt-6 text-sm text-slate-400">Add a firm first to manage its website content.</p>
       </DashboardShell>
     )
@@ -60,7 +63,7 @@ export default function WebsiteContent() {
 
   if (loading || !content) {
     return (
-      <DashboardShell title="Super Admin">
+      <DashboardShell title="Admin">
         <p className="mt-6 text-sm text-slate-400">Loading…</p>
       </DashboardShell>
     )
@@ -159,22 +162,11 @@ export default function WebsiteContent() {
   }
 
   return (
-    <DashboardShell title="Super Admin">
+    <DashboardShell title="Admin">
       <p className="mt-6 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
         Edit the public website that visitors see at your domain — hero, about, services, stats, testimonials and
         contact details. Everything here publishes live the moment you save.
       </p>
-
-      <label className="mt-4 block max-w-xs">
-        <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Firm</span>
-        <select value={firmId} onChange={(e) => setFirmId(e.target.value)} className="input">
-          {firms.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name}
-            </option>
-          ))}
-        </select>
-      </label>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-2">
         <div className="space-y-6">

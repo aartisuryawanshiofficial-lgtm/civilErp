@@ -54,7 +54,7 @@ export default function Login() {
   const selectedAccount = demoAccounts.find((a) => a.roleCode === selectedRole)
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-slate-950 px-4 py-10 sm:px-6">
+    <div className="safe-top safe-bottom relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-slate-950 px-4 py-10 sm:px-6">
       {/* Blueprint canvas background */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900" />
       <div
@@ -133,39 +133,46 @@ export default function Login() {
               Super Admin, Admin and Staff all sign in here — your role is detected automatically.
             </p>
 
-            {/* Quick role picker (demo) */}
-            <div className="mt-6 grid grid-cols-3 gap-2">
-              {demoAccounts.map((acc) => (
-                <button
-                  key={acc.roleCode}
-                  type="button"
-                  onClick={() => applyDemoAccount(acc.roleCode, acc.username, acc.password)}
-                  className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-xs font-medium transition ${
-                    selectedRole === acc.roleCode
-                      ? 'border-indigo-400 bg-indigo-500/20 text-white'
-                      : 'border-white/10 bg-white/[0.04] text-indigo-200/80 hover:border-white/20 hover:bg-white/[0.08]'
-                  }`}
-                >
-                  <RoleIcon roleCode={acc.roleCode} />
-                  {acc.role}
-                </button>
-              ))}
-            </div>
+            {/* Quick role picker with pre-filled demo credentials — dev-only.
+                import.meta.env.DEV is false in any production build (even one
+                served locally via `vite preview`), so this never ships to
+                real users; only `npm run dev` ever sees it. */}
+            {import.meta.env.DEV && (
+              <>
+                <div className="mt-6 grid grid-cols-3 gap-2">
+                  {demoAccounts.map((acc) => (
+                    <button
+                      key={acc.roleCode}
+                      type="button"
+                      onClick={() => applyDemoAccount(acc.roleCode, acc.username, acc.password)}
+                      className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-xs font-medium transition ${
+                        selectedRole === acc.roleCode
+                          ? 'border-indigo-400 bg-indigo-500/20 text-white'
+                          : 'border-white/10 bg-white/[0.04] text-indigo-200/80 hover:border-white/20 hover:bg-white/[0.08]'
+                      }`}
+                    >
+                      <RoleIcon roleCode={acc.roleCode} />
+                      {acc.role}
+                    </button>
+                  ))}
+                </div>
 
-            {selectedAccount && (
-              <div className="mt-3 space-y-1.5 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-xs">
-                <CredentialRow value={selectedAccount.username} />
-                <CredentialRow value={selectedAccount.password} mono />
-              </div>
+                {selectedAccount && (
+                  <div className="mt-3 space-y-1.5 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-xs">
+                    <CredentialRow value={selectedAccount.username} />
+                    <CredentialRow value={selectedAccount.password} mono />
+                  </div>
+                )}
+
+                <div className="my-6 flex items-center gap-3 text-[11px] font-medium uppercase tracking-wider text-indigo-300/60">
+                  <span className="h-px flex-1 bg-white/10" />
+                  Or sign in manually
+                  <span className="h-px flex-1 bg-white/10" />
+                </div>
+              </>
             )}
 
-            <div className="my-6 flex items-center gap-3 text-[11px] font-medium uppercase tracking-wider text-indigo-300/60">
-              <span className="h-px flex-1 bg-white/10" />
-              Or sign in manually
-              <span className="h-px flex-1 bg-white/10" />
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className={`space-y-4 ${import.meta.env.DEV ? '' : 'mt-6'}`}>
               <div>
                 <label htmlFor="username" className="mb-1.5 block text-sm font-medium text-indigo-100">
                   Username or Email

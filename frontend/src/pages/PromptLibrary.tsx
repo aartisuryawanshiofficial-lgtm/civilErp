@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import DashboardShell from '../components/DashboardShell'
 import CopyButton from '../components/CopyButton'
+import OpenInToolButton from '../components/OpenInToolButton'
 import GalleryUploadModal from '../components/GalleryUploadModal'
 import SavePromptModal from '../components/SavePromptModal'
 import AddPromptModal from '../components/AddPromptModal'
@@ -198,8 +199,9 @@ export default function PromptLibrary() {
             {prompt}
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-start gap-2">
             <CopyButton value={prompt} label="Copy prompt" />
+            <OpenInToolButton tool={tool} toolLabel={toolLabel[tool]} prompt={prompt} />
             <button
               type="button"
               onClick={() => setShowSavePrompt(true)}
@@ -322,8 +324,9 @@ export default function PromptLibrary() {
                   Saved {new Date(sp.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
 
-                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                <div className="mt-3 flex flex-wrap items-start gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
                   <CopyButton value={sp.promptText} label="Copy" />
+                  <OpenInToolButton tool={sp.tool} toolLabel={toolLabel[sp.tool]} prompt={sp.promptText} />
                   <button
                     type="button"
                     onClick={() => handleLoadPrompt(sp)}

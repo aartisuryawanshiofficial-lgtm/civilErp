@@ -7,6 +7,7 @@ import ReceiptModal from '../components/ReceiptModal'
 import AgreementPrintModal from '../components/AgreementPrintModal'
 import AgreementItemsEditor from '../components/AgreementItemsEditor'
 import ConfirmDialog from '../components/ConfirmDialog'
+import MaskedAmount from '../components/MaskedAmount'
 import { useAuth } from '../context/AuthContext'
 import { getCustomer, updateCustomer, deleteCustomer, customerYear, type Customer, type AgreementItem } from '../lib/customers'
 import {
@@ -27,6 +28,9 @@ import {
   type Payment,
 } from '../lib/payments'
 import { listVisitsByCustomer, createVisit, updateVisit, deleteVisit, type VisitType, type Visit } from '../lib/visits'
+import { listArtists, type Artist } from '../lib/artists'
+import StarRating from '../components/StarRating'
+import SiteLocationCard from '../components/SiteLocationCard'
 import { useAsyncData } from '../lib/useAsyncData'
 
 const docCategories: DocumentCategory[] = [
@@ -58,6 +62,10 @@ export default function CustomerDetail() {
     loading: customerLoading,
     reload: reloadCustomer,
   } = useAsyncData<Customer | null>(() => (id ? getCustomer(id) : Promise.resolve(null)), [id], null)
+  // null means the backend masked it — see Customer.contractValue's doc
+  // comment — never a real customer worth ₹0. Skip even asking for payments
+  // in that case; the backend would just 403 it anyway.
+  const canSeeMoney = customer?.contractValue !== null
   const {
     data: documents,
     loading: documentsLoading,
@@ -67,12 +75,19 @@ export default function CustomerDetail() {
     data: payments,
     loading: paymentsLoading,
     reload: reloadPayments,
-  } = useAsyncData<Payment[]>(() => (id ? listPaymentsByCustomer(id) : Promise.resolve([])), [id], [])
+  } = useAsyncData<Payment[]>(() => (id && canSeeMoney ? listPaymentsByCustomer(id) : Promise.resolve([])), [id, canSeeMoney], [])
   const {
     data: visits,
     loading: visitsLoading,
     reload: reloadVisits,
   } = useAsyncData<Visit[]>(() => (id ? listVisitsByCustomer(id) : Promise.resolve([])), [id], [])
+
+  const isAdminRole = user?.role === 'admin' || user?.role === 'super_admin'
+  const { data: suggestedArtists } = useAsyncData<Artist[]>(
+    () => (isAdminRole && customer?.area ? listArtists(customer.area) : Promise.resolve([])),
+    [isAdminRole, customer?.area],
+    [],
+  )
 
   const loading = customerLoading || documentsLoading || paymentsLoading || visitsLoading
   const totalPaid = totalPaidForCustomer(payments)
@@ -163,7 +178,9 @@ export default function CustomerDetail() {
           customer.materialSupply === 'With Material'
             ? (['overview', 'agreement', 'documents', 'payments', 'visits'] as Tab[])
             : (['overview', 'documents', 'payments', 'visits'] as Tab[])
-        ).map((t) => (
+        )
+          .filter((t) => t !== 'payments' || canSeeMoney)
+          .map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -183,17 +200,63 @@ export default function CustomerDetail() {
           <InfoRow label="Plot address" value={customer.plotAddress} />
           <InfoRow label="Plot size" value={customer.plotSize} />
           <InfoRow label="Work basis" value={customer.workBasis.join(', ') || '—'} />
-          <InfoRow label="Contract value" value={`₹${customer.contractValue.toLocaleString('en-IN')}`} />
-          <InfoRow label="Amount paid" value={`₹${totalPaid.toLocaleString('en-IN')}`} />
-          <InfoRow label="Outstanding" value={`₹${Math.max(customer.contractValue - totalPaid, 0).toLocaleString('en-IN')}`} />
+          {customer.contractValue !== null ? (
+            <>
+              <InfoRow label="Contract value" value={`₹${customer.contractValue.toLocaleString('en-IN')}`} />
+              <InfoRow label="Amount paid" value={`₹${totalPaid.toLocaleString('en-IN')}`} />
+              <InfoRow label="Outstanding" value={`₹${Math.max(customer.contractValue - totalPaid, 0).toLocaleString('en-IN')}`} />
+            </>
+          ) : (
+            <>
+              <InfoRow label="Contract value" masked />
+              <InfoRow label="Amount paid" masked />
+              <InfoRow label="Outstanding" masked />
+            </>
+          )}
           <InfoRow label="Start date" value={customer.startDate} />
           <InfoRow label="Expected completion" value={customer.expectedCompletionDate} />
           <InfoRow label="Notes" value={customer.notes} full />
+          <div className="col-span-2">
+            <SiteLocationCard customer={customer} onSaved={reloadCustomer} />
+          </div>
+        </div>
+      )}
+
+      {tab === 'overview' && isAdminRole && suggestedArtists.length > 0 && (
+        <div className="mt-6 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Suggested artists for {customer.area}</h3>
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            Artists who cover this area, best-rated first — see the full directory under Artists.
+          </p>
+          <div className="mt-3 space-y-2">
+            {suggestedArtists.map((a) => (
+              <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/50">
+                <div>
+                  <p className="text-sm font-medium text-slate-900 dark:text-white">{a.name}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {a.phone}
+                    {a.expertise ? ` · ${a.expertise}` : ''}
+                  </p>
+                </div>
+                {a.avgRating != null ? (
+                  <StarRating value={a.avgRating} showNumber />
+                ) : (
+                  <span className="text-xs text-slate-400">No ratings yet</span>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
       {tab === 'agreement' && (
-        <AgreementTab customer={customer} canEdit={canEdit} onChange={reloadAll} onPrint={() => setPrintingAgreement(true)} />
+        <AgreementTab
+          customer={customer}
+          canEdit={canEdit}
+          canPrint={canSeeMoney}
+          onChange={reloadAll}
+          onPrint={() => setPrintingAgreement(true)}
+        />
       )}
 
       {tab === 'documents' && (
@@ -242,11 +305,13 @@ export default function CustomerDetail() {
   )
 }
 
-function InfoRow({ label, value, full }: { label: string; value?: string; full?: boolean }) {
+function InfoRow({ label, value, full, masked }: { label: string; value?: string; full?: boolean; masked?: boolean }) {
   return (
     <div className={full ? 'col-span-2' : ''}>
       <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</p>
-      <p className="mt-0.5 text-sm text-slate-700 dark:text-slate-200">{value || '—'}</p>
+      <p className="mt-0.5 text-sm text-slate-700 dark:text-slate-200">
+        {masked ? <MaskedAmount /> : value || '—'}
+      </p>
     </div>
   )
 }
@@ -254,11 +319,13 @@ function InfoRow({ label, value, full }: { label: string; value?: string; full?:
 function AgreementTab({
   customer,
   canEdit,
+  canPrint,
   onChange,
   onPrint,
 }: {
   customer: Customer
   canEdit: boolean
+  canPrint: boolean
   onChange: () => void
   onPrint: () => void
 }) {
@@ -285,13 +352,15 @@ function AgreementTab({
           Every construction, interior or furniture item this agreement covers, with its agreed value/spec. Upload
           the signed agreement/bond itself under the Documents tab.
         </p>
-        <button
-          type="button"
-          onClick={onPrint}
-          className="shrink-0 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-        >
-          Print agreement
-        </button>
+        {canPrint && (
+          <button
+            type="button"
+            onClick={onPrint}
+            className="shrink-0 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            Print agreement
+          </button>
+        )}
       </div>
 
       {canEdit ? (
@@ -344,6 +413,7 @@ function DocumentsTab({
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState<DocumentCategory>('3D Layout')
   const [file, setFile] = useState<File | undefined>()
+  const [titleError, setTitleError] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editTitle, setEditTitle] = useState('')
   const [editCategory, setEditCategory] = useState<DocumentCategory>('3D Layout')
@@ -355,7 +425,11 @@ function DocumentsTab({
 
   async function handleAdd(e: FormEvent) {
     e.preventDefault()
-    if (!title) return
+    if (!title.trim()) {
+      setTitleError('Please enter a title before uploading.')
+      return
+    }
+    setTitleError('')
     await createDocument({ firmId, customerId, category, title, file, uploadedBy: user?.name ?? 'Unknown' })
     setTitle('')
     setFile(undefined)
@@ -380,7 +454,16 @@ function DocumentsTab({
         <form onSubmit={handleAdd} className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white shadow-sm p-4 dark:border-slate-800 dark:bg-slate-900">
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Title</span>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} className="input" placeholder="e.g. Ground floor 3D render" />
+            <input
+              value={title}
+              onChange={(e) => {
+                setTitle(e.target.value)
+                if (titleError) setTitleError('')
+              }}
+              className={`input ${titleError ? 'border-red-400 focus:border-red-400' : ''}`}
+              placeholder="e.g. Ground floor 3D render"
+            />
+            {titleError && <p className="mt-1 text-xs text-red-600">{titleError}</p>}
           </label>
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Category</span>
@@ -574,6 +657,7 @@ function PaymentsTab({
                 <p className="text-xs text-slate-400">
                   {p.date} {p.milestone ? `· ${p.milestone}` : ''} · {p.receiptNo}
                 </p>
+                {p.remarks && <p className="mt-0.5 text-xs text-slate-400">{p.remarks}</p>}
               </div>
               <div className="flex items-center gap-3">
                 <button onClick={() => onViewReceipt(p)} className="rounded-md border border-slate-300 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">

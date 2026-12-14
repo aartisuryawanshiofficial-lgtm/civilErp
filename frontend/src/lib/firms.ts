@@ -1,4 +1,5 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from './apiClient'
+import type { FeatureKey } from '../data/features'
 
 export interface Firm {
   id: string
@@ -15,6 +16,12 @@ export interface Firm {
   // The secret the public site authenticates with (X-Site-Key) to pull this
   // firm's data from /public/site/*. Null until a super_admin generates one.
   siteApiKey?: string | null
+  // Which Package (see Super Admin > Packages) gates this firm's
+  // admin/staff access. `features` is null when unrestricted (no package
+  // assigned) — see requireFeature.ts on the backend for the same rule.
+  packageId?: string | null
+  packageName?: string | null
+  features?: FeatureKey[] | null
   createdAt: string
 }
 

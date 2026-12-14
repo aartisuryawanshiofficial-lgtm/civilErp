@@ -33,11 +33,17 @@ export interface Customer {
   // see lib/expenses.ts) or the customer does. Null/undefined = not set.
   materialSupply?: MaterialSupply | null
   agreementItems: AgreementItem[]
-  contractValue: number
+  // null means the viewer (a staff member without "View Payments") has had
+  // this masked by the backend — never a real contract worth ₹0, which is
+  // still a number. See staffPermissions.ts's canViewContractDetails.
+  contractValue: number | null
   startDate: string // ISO date
   expectedCompletionDate?: string
   assignedStaffId?: string
   notes?: string
+  // A Google Maps link to the site, bookmarked once and reused on every
+  // later visit — see VisitDetailModal.
+  locationUrl?: string | null
   createdAt: string
 }
 
@@ -66,6 +72,18 @@ export function updateCustomer(id: string, patch: Partial<Customer>): Promise<Cu
 export function deleteCustomer(id: string): Promise<void> {
   // Documents/payments/visits/tag rows cascade server-side via FK constraints.
   return apiDelete(`/customers/${id}`)
+}
+
+// Agreement item names anyone at this firm has already used, grouped by
+// section — grows from real usage, same reasoning as listExpenseCategories.
+export function listAgreementItemNames(): Promise<Record<string, string[]>> {
+  return apiGet<Record<string, string[]>>('/customers/agreement-item-names')
+}
+
+// Distinct areas customers are already tagged with — used to keep artist
+// coverage areas spelled the same way for matching.
+export function listAreaNames(): Promise<string[]> {
+  return apiGet<string[]>('/customers/area-names')
 }
 
 export function customerYear(customer: Customer): number {

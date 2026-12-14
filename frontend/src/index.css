@@ -110,3 +110,16 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* viewport-fit=cover (index.html) lets the page draw under the iPhone
+   notch/status bar and home indicator when installed standalone — these
+   resolve to 0px everywhere else (Android, desktop, a regular Safari tab),
+   so they're safe to apply unconditionally rather than only in an
+   installed-app media query. */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}

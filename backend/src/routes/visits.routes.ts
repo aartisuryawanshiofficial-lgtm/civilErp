@@ -1,7 +1,9 @@
 import { Router } from 'express'
-import { Customer, Visit } from '../models'
+import { Customer, Visit, VisitPhoto } from '../models'
 import { authenticate } from '../middleware/authenticate'
 import { requireRole, resolveFirmId } from '../middleware/requireRole'
+import { requireFeature } from '../middleware/requireFeature'
+import { upload, uploadedFileUrl } from '../middleware/upload'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, notFound } from '../utils/httpError'
 
@@ -12,7 +14,7 @@ async function assertCustomerInFirm(customerId: string, firmId: string) {
 
 // Mounted at /api/v1/customers/:customerId/visits
 export const customerVisitsRouter = Router({ mergeParams: true })
-customerVisitsRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'))
+customerVisitsRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'), requireFeature('scheduling'))
 
 customerVisitsRouter.get(
   '/',
@@ -26,7 +28,7 @@ customerVisitsRouter.get(
 
 // Mounted at /api/v1/visits
 export const visitsRouter = Router()
-visitsRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'))
+visitsRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'), requireFeature('scheduling'))
 
 visitsRouter.get(
   '/',
@@ -81,6 +83,54 @@ visitsRouter.delete(
     const visit = await Visit.findOne({ where: { id: req.params.id, firmId } })
     if (!visit) throw notFound('Visit not found.')
     await visit.destroy()
+    res.status(204).send()
+  }),
+)
+
+async function assertVisitInFirm(visitId: string, firmId: string): Promise<Visit> {
+  const visit = await Visit.findOne({ where: { id: visitId, firmId } })
+  if (!visit) throw notFound('Visit not found.')
+  return visit
+}
+
+visitsRouter.get(
+  '/:id/photos',
+  asyncHandler(async (req, res) => {
+    const firmId = resolveFirmId(req)
+    await assertVisitInFirm(req.params.id, firmId)
+    const photos = await VisitPhoto.findAll({ where: { visitId: req.params.id }, order: [['capturedAt', 'DESC']] })
+    res.json(photos)
+  }),
+)
+
+visitsRouter.post(
+  '/:id/photos',
+  upload.single('photo'),
+  asyncHandler(async (req, res) => {
+    const firmId = resolveFirmId(req)
+    await assertVisitInFirm(req.params.id, firmId)
+    if (!req.file) throw badRequest('A photo file is required.')
+
+    const { latitude, longitude } = req.body as Record<string, string | undefined>
+    const photo = await VisitPhoto.create({
+      firmId,
+      visitId: req.params.id,
+      imageUrl: uploadedFileUrl(req, firmId, req.file.filename),
+      latitude: latitude ? Number(latitude) : null,
+      longitude: longitude ? Number(longitude) : null,
+    })
+    res.status(201).json(photo)
+  }),
+)
+
+visitsRouter.delete(
+  '/:id/photos/:photoId',
+  asyncHandler(async (req, res) => {
+    const firmId = resolveFirmId(req)
+    await assertVisitInFirm(req.params.id, firmId)
+    const photo = await VisitPhoto.findOne({ where: { id: req.params.photoId, visitId: req.params.id, firmId } })
+    if (!photo) throw notFound('Photo not found.')
+    await photo.destroy()
     res.status(204).send()
   }),
 )

@@ -1,10 +1,11 @@
 import { Router, type Request } from 'express'
 import bcrypt from 'bcryptjs'
 import { randomBytes } from 'crypto'
-import { Firm, StaffPermission, User, WebsiteContent } from '../models'
+import { Firm, Package, StaffPermission, User, WebsiteContent } from '../models'
 import type { RoleCode } from '../models/User'
 import { authenticate } from '../middleware/authenticate'
 import { requireRole } from '../middleware/requireRole'
+import { requireFeature } from '../middleware/requireFeature'
 import { upload, uploadedFileUrl } from '../middleware/upload'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, conflict, forbidden, notFound } from '../utils/httpError'
@@ -34,6 +35,17 @@ function normalizeDomain(input: unknown): string | null {
   return cleaned || null
 }
 
+const packageInclude = [{ model: Package, as: 'package' as const }]
+
+// Flattens the included Package into `features` (null = unrestricted, same
+// meaning requireFeature.ts gives a firm with no package assigned) so the
+// frontend never has to make a second request to know what a firm can see.
+function serializeFirm(firm: Firm) {
+  const plain = firm.get({ plain: true }) as Firm & { package?: { name: string; features: string[] } | null }
+  const { package: pkg, ...rest } = plain
+  return { ...rest, packageName: pkg?.name ?? null, features: pkg?.features ?? null }
+}
+
 export const firmsRouter = Router()
 firmsRouter.use(authenticate)
 
@@ -41,8 +53,8 @@ firmsRouter.get(
   '/',
   requireRole('super_admin'),
   asyncHandler(async (_req, res) => {
-    const firms = await Firm.findAll({ order: [['name', 'ASC']] })
-    res.json(firms)
+    const firms = await Firm.findAll({ order: [['name', 'ASC']], include: packageInclude })
+    res.json(firms.map(serializeFirm))
   }),
 )
 
@@ -50,8 +62,16 @@ firmsRouter.post(
   '/',
   requireRole('super_admin'),
   asyncHandler(async (req, res) => {
-    const { name, primaryColor, address, phone, email, gstin, logoUrl, domain } = req.body as Record<string, string>
+    const { name, primaryColor, address, phone, email, gstin, logoUrl, domain, packageId } = req.body as Record<string, string>
     if (!name) throw badRequest('name is required.')
+    // A brand new firm defaults to the "All Features" package rather than
+    // packageId=null, so it isn't accidentally unrestricted forever — Super
+    // Admin can still deliberately downgrade it afterward.
+    let resolvedPackageId = packageId || null
+    if (!resolvedPackageId) {
+      const defaultPackage = await Package.findOne({ where: { isDefault: true } })
+      resolvedPackageId = defaultPackage?.id ?? null
+    }
     const firm = await Firm.create({
       name,
       primaryColor: primaryColor ?? '#4338ca',
@@ -61,8 +81,10 @@ firmsRouter.post(
       gstin,
       logoUrl,
       domain: normalizeDomain(domain),
+      packageId: resolvedPackageId,
     })
-    res.status(201).json(firm)
+    await firm.reload({ include: packageInclude })
+    res.status(201).json(serializeFirm(firm))
   }),
 )
 
@@ -72,9 +94,9 @@ firmsRouter.get(
     if (req.user!.role !== 'super_admin' && req.user!.firmId !== req.params.id) {
       throw forbidden('You can only view your own firm.')
     }
-    const firm = await Firm.findByPk(req.params.id)
+    const firm = await Firm.findByPk(req.params.id, { include: packageInclude })
     if (!firm) throw notFound('Firm not found.')
-    res.json(firm)
+    res.json(serializeFirm(firm))
   }),
 )
 
@@ -87,16 +109,21 @@ firmsRouter.patch(
     }
     const firm = await Firm.findByPk(req.params.id)
     if (!firm) throw notFound('Firm not found.')
-    const { name, primaryColor, address, phone, email, gstin, logoUrl, domain } = req.body as Record<string, string>
+    const { name, primaryColor, address, phone, email, gstin, logoUrl, domain, packageId } = req.body as Record<string, string>
     const patch: Record<string, unknown> = { name, primaryColor, address, phone, email, gstin, logoUrl }
     // Which domain serves this firm's public site is an infra/DNS decision,
-    // not something a firm admin should be able to repoint on their own —
-    // only super_admin may change it.
+    // and which Package gates its features is a billing/plan decision —
+    // neither is something a firm admin should be able to change on its
+    // own, only super_admin may.
     if (req.user!.role === 'super_admin' && domain !== undefined) {
       patch.domain = normalizeDomain(domain)
     }
+    if (req.user!.role === 'super_admin' && packageId !== undefined) {
+      patch.packageId = packageId || null
+    }
     await firm.update(patch)
-    res.json(firm)
+    await firm.reload({ include: packageInclude })
+    res.json(serializeFirm(firm))
   }),
 )
 
@@ -274,6 +301,7 @@ publicFirmsRouter.get(
 firmsRouter.put(
   '/:firmId/content',
   requireRole('admin', 'super_admin'),
+  requireFeature('websiteContent'),
   upload.single('heroImage'), // optional — lets a save also replace the hero image file
   asyncHandler(async (req, res) => {
     assertOwnFirm(req, req.params.firmId)

@@ -1,4 +1,5 @@
 import { Firm } from './Firm'
+import { Package } from './Package'
 import { User } from './User'
 import { StaffPermission } from './StaffPermission'
 import { Customer } from './Customer'
@@ -8,14 +9,26 @@ import { CustomerAgreementItem } from './CustomerAgreementItem'
 import { CustomerDocument } from './Document'
 import { Payment } from './Payment'
 import { Expense } from './Expense'
+import { OfficeExpense } from './OfficeExpense'
 import { Visit } from './Visit'
+import { VisitPhoto } from './VisitPhoto'
 import { Lead } from './Lead'
 import { GalleryItem } from './GalleryItem'
 import { SavedPrompt } from './SavedPrompt'
 import { WebsiteContent } from './WebsiteContent'
+import { Artist } from './Artist'
+import { ArtistRating } from './ArtistRating'
+import { ArtistArea } from './ArtistArea'
+import { MaterialVendor } from './MaterialVendor'
+import { VendorMaterial } from './VendorMaterial'
+import { VendorRating } from './VendorRating'
+import { VendorCategory } from './VendorCategory'
 
 Firm.hasMany(User, { foreignKey: 'firmId' })
 User.belongsTo(Firm, { foreignKey: 'firmId' })
+
+Firm.belongsTo(Package, { foreignKey: 'packageId', as: 'package' })
+Package.hasMany(Firm, { foreignKey: 'packageId' })
 
 User.hasOne(StaffPermission, { foreignKey: 'userId' })
 StaffPermission.belongsTo(User, { foreignKey: 'userId' })
@@ -45,10 +58,18 @@ Firm.hasMany(Expense, { foreignKey: 'firmId' })
 Customer.hasMany(Expense, { foreignKey: 'customerId', onDelete: 'CASCADE' })
 Expense.belongsTo(Customer, { foreignKey: 'customerId' })
 
+Firm.hasMany(OfficeExpense, { foreignKey: 'firmId' })
+OfficeExpense.belongsTo(Firm, { foreignKey: 'firmId' })
+OfficeExpense.belongsTo(User, { foreignKey: 'recordedBy', as: 'recordedByUser' })
+
 Firm.hasMany(Visit, { foreignKey: 'firmId' })
 Customer.hasMany(Visit, { foreignKey: 'customerId', onDelete: 'CASCADE' })
 Visit.belongsTo(Customer, { foreignKey: 'customerId' })
 Visit.belongsTo(User, { foreignKey: 'assignedToUserId', as: 'assignedTo' })
+
+Firm.hasMany(VisitPhoto, { foreignKey: 'firmId' })
+Visit.hasMany(VisitPhoto, { foreignKey: 'visitId', as: 'photos', onDelete: 'CASCADE' })
+VisitPhoto.belongsTo(Visit, { foreignKey: 'visitId' })
 
 Firm.hasMany(Lead, { foreignKey: 'firmId' })
 Lead.belongsTo(Firm, { foreignKey: 'firmId' })
@@ -62,8 +83,32 @@ Firm.hasMany(SavedPrompt, { foreignKey: 'firmId' })
 Firm.hasOne(WebsiteContent, { foreignKey: 'firmId' })
 WebsiteContent.belongsTo(Firm, { foreignKey: 'firmId' })
 
+Firm.hasMany(Artist, { foreignKey: 'firmId' })
+Artist.belongsTo(Firm, { foreignKey: 'firmId' })
+
+Artist.hasMany(ArtistRating, { foreignKey: 'artistId', as: 'ratingRows', onDelete: 'CASCADE' })
+ArtistRating.belongsTo(Artist, { foreignKey: 'artistId' })
+ArtistRating.belongsTo(Customer, { foreignKey: 'customerId' })
+
+Artist.hasMany(ArtistArea, { foreignKey: 'artistId', as: 'areaRows', onDelete: 'CASCADE' })
+ArtistArea.belongsTo(Artist, { foreignKey: 'artistId' })
+
+Firm.hasMany(MaterialVendor, { foreignKey: 'firmId' })
+MaterialVendor.belongsTo(Firm, { foreignKey: 'firmId' })
+
+MaterialVendor.hasMany(VendorMaterial, { foreignKey: 'vendorId', as: 'materialRows', onDelete: 'CASCADE' })
+VendorMaterial.belongsTo(MaterialVendor, { foreignKey: 'vendorId' })
+
+MaterialVendor.hasMany(VendorRating, { foreignKey: 'vendorId', as: 'ratingRows', onDelete: 'CASCADE' })
+VendorRating.belongsTo(MaterialVendor, { foreignKey: 'vendorId' })
+VendorRating.belongsTo(Customer, { foreignKey: 'customerId' })
+
+MaterialVendor.hasMany(VendorCategory, { foreignKey: 'vendorId', as: 'categoryRows', onDelete: 'CASCADE' })
+VendorCategory.belongsTo(MaterialVendor, { foreignKey: 'vendorId' })
+
 export {
   Firm,
+  Package,
   User,
   StaffPermission,
   Customer,
@@ -73,9 +118,18 @@ export {
   CustomerDocument,
   Payment,
   Expense,
+  OfficeExpense,
   Visit,
+  VisitPhoto,
   Lead,
   GalleryItem,
   SavedPrompt,
   WebsiteContent,
+  Artist,
+  ArtistRating,
+  ArtistArea,
+  MaterialVendor,
+  VendorMaterial,
+  VendorRating,
+  VendorCategory,
 }

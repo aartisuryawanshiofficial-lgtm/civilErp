@@ -9,8 +9,11 @@ import Documents from './pages/Documents'
 import Expenses from './pages/Expenses'
 import FirmSettings from './pages/FirmSettings'
 import Gallery from './pages/Gallery'
+import Artists from './pages/Artists'
+import Vendors from './pages/Vendors'
 import Leads from './pages/Leads'
 import Login from './pages/Login'
+import OfficeExpenses from './pages/OfficeExpenses'
 import Payments from './pages/Payments'
 import PermissionMatrix from './pages/PermissionMatrix'
 import PlatformReports from './pages/PlatformReports'
@@ -22,6 +25,7 @@ import Staff from './pages/Staff'
 import StaffDashboard from './pages/StaffDashboard'
 import SuperAdminDashboard from './pages/SuperAdminDashboard'
 import SuperAdminFirms from './pages/SuperAdminFirms'
+import Packages from './pages/Packages'
 import VastuShastra from './pages/VastuShastra'
 import WebsiteContent from './pages/WebsiteContent'
 import ProtectedRoute from './routes/ProtectedRoute'
@@ -52,22 +56,26 @@ function App() {
                 {/* Super Admin */}
                 <Route path="/super-admin" element={<ProtectedRoute allow={['super_admin']}><SuperAdminDashboard /></ProtectedRoute>} />
                 <Route path="/super-admin/firms" element={<ProtectedRoute allow={['super_admin']}><SuperAdminFirms /></ProtectedRoute>} />
+                <Route path="/super-admin/packages" element={<ProtectedRoute allow={['super_admin']}><Packages /></ProtectedRoute>} />
                 <Route path="/super-admin/reports" element={<ProtectedRoute allow={['super_admin']}><PlatformReports /></ProtectedRoute>} />
-                <Route path="/super-admin/website" element={<ProtectedRoute allow={['super_admin']}><WebsiteContent /></ProtectedRoute>} />
 
                 {/* Admin */}
                 <Route path="/admin" element={<ProtectedRoute allow={['admin']}><AdminDashboard /></ProtectedRoute>} />
-                <Route path="/admin/leads" element={<ProtectedRoute allow={['admin', 'staff']}><Leads /></ProtectedRoute>} />
+                <Route path="/admin/leads" element={<ProtectedRoute allow={['admin', 'staff']} featureKey="leads" staffPermissionKey="viewLeads"><Leads /></ProtectedRoute>} />
                 <Route path="/admin/settings" element={<ProtectedRoute allow={['admin']}><FirmSettings /></ProtectedRoute>} />
-                <Route path="/admin/gallery" element={<ProtectedRoute allow={['admin', 'staff']}><Gallery /></ProtectedRoute>} />
-                <Route path="/admin/prompt-library" element={<ProtectedRoute allow={['admin']}><PromptLibrary /></ProtectedRoute>} />
-                <Route path="/admin/payments" element={<ProtectedRoute allow={['admin']}><Payments /></ProtectedRoute>} />
-                <Route path="/admin/expenses" element={<ProtectedRoute allow={['admin']}><Expenses /></ProtectedRoute>} />
-                <Route path="/admin/documents" element={<ProtectedRoute allow={['admin', 'staff']}><Documents /></ProtectedRoute>} />
-                <Route path="/admin/scheduling" element={<ProtectedRoute allow={['admin', 'staff']}><Scheduling /></ProtectedRoute>} />
+                <Route path="/admin/gallery" element={<ProtectedRoute allow={['admin', 'staff']} featureKey="gallery"><Gallery /></ProtectedRoute>} />
+                <Route path="/admin/artists" element={<ProtectedRoute allow={['admin']} featureKey="artists"><Artists /></ProtectedRoute>} />
+                <Route path="/admin/vendors" element={<ProtectedRoute allow={['admin']} featureKey="vendors"><Vendors /></ProtectedRoute>} />
+                <Route path="/admin/prompt-library" element={<ProtectedRoute allow={['admin']} featureKey="promptLibrary"><PromptLibrary /></ProtectedRoute>} />
+                <Route path="/admin/payments" element={<ProtectedRoute allow={['admin']} featureKey="payments"><Payments /></ProtectedRoute>} />
+                <Route path="/admin/expenses" element={<ProtectedRoute allow={['admin']} featureKey="expenses"><Expenses /></ProtectedRoute>} />
+                <Route path="/admin/office-expenses" element={<ProtectedRoute allow={['admin', 'staff']} featureKey="officeExpenses" staffPermissionKey="manageOfficeExpenses"><OfficeExpenses /></ProtectedRoute>} />
+                <Route path="/admin/documents" element={<ProtectedRoute allow={['admin', 'staff']} featureKey="documents"><Documents /></ProtectedRoute>} />
+                <Route path="/admin/scheduling" element={<ProtectedRoute allow={['admin', 'staff']} featureKey="scheduling" staffPermissionKey="viewScheduling"><Scheduling /></ProtectedRoute>} />
+                <Route path="/admin/website" element={<ProtectedRoute allow={['admin']} featureKey="websiteContent"><WebsiteContent /></ProtectedRoute>} />
                 <Route path="/admin/staff" element={<ProtectedRoute allow={['admin']}><Staff /></ProtectedRoute>} />
                 <Route path="/admin/permissions" element={<ProtectedRoute allow={['admin']}><PermissionMatrix /></ProtectedRoute>} />
-                <Route path="/admin/vastu-shastra" element={<ProtectedRoute allow={['admin', 'staff']}><VastuShastra /></ProtectedRoute>} />
+                <Route path="/admin/vastu-shastra" element={<ProtectedRoute allow={['admin', 'staff']} featureKey="vastuShastra" staffPermissionKey="viewVastuShastra"><VastuShastra /></ProtectedRoute>} />
                 <Route path="/admin/reports" element={<ProtectedRoute allow={['admin']}><Reports /></ProtectedRoute>} />
 
                 {/* Shared (role-aware inside the page) */}
@@ -76,10 +84,11 @@ function App() {
 
                 {/* Staff */}
                 <Route path="/staff" element={<ProtectedRoute allow={['staff']}><StaffDashboard /></ProtectedRoute>} />
-                <Route path="/staff/leads" element={<ProtectedRoute allow={['admin', 'staff']}><Leads /></ProtectedRoute>} />
-                <Route path="/staff/scheduling" element={<ProtectedRoute allow={['admin', 'staff']}><Scheduling /></ProtectedRoute>} />
-                <Route path="/staff/gallery" element={<ProtectedRoute allow={['admin', 'staff']}><Gallery /></ProtectedRoute>} />
-                <Route path="/staff/vastu-shastra" element={<ProtectedRoute allow={['admin', 'staff']}><VastuShastra /></ProtectedRoute>} />
+                <Route path="/staff/leads" element={<ProtectedRoute allow={['admin', 'staff']} featureKey="leads" staffPermissionKey="viewLeads"><Leads /></ProtectedRoute>} />
+                <Route path="/staff/scheduling" element={<ProtectedRoute allow={['admin', 'staff']} featureKey="scheduling" staffPermissionKey="viewScheduling"><Scheduling /></ProtectedRoute>} />
+                <Route path="/staff/gallery" element={<ProtectedRoute allow={['admin', 'staff']} featureKey="gallery"><Gallery /></ProtectedRoute>} />
+                <Route path="/staff/vastu-shastra" element={<ProtectedRoute allow={['admin', 'staff']} featureKey="vastuShastra" staffPermissionKey="viewVastuShastra"><VastuShastra /></ProtectedRoute>} />
+                <Route path="/staff/office-expenses" element={<ProtectedRoute allow={['admin', 'staff']} featureKey="officeExpenses" staffPermissionKey="manageOfficeExpenses"><OfficeExpenses /></ProtectedRoute>} />
               </>
             )}
 

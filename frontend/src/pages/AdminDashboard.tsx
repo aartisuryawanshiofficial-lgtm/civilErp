@@ -5,10 +5,14 @@ import StatCard from '../components/StatCard'
 import { useFirm } from '../context/FirmContext'
 import { listCustomers, type Customer } from '../lib/customers'
 import { listPayments, type Payment } from '../lib/payments'
+import { getOfficeExpenseSummary, type OfficeExpenseSummary } from '../lib/officeExpenses'
 import { useAsyncData } from '../lib/useAsyncData'
 
 export default function AdminDashboard() {
   const { firm } = useFirm()
+  // null features means unrestricted — see requireFeature.ts's matching
+  // backend semantics and DashboardShell's own nav filter.
+  const hasOfficeExpenses = !firm?.features || firm.features.includes('officeExpenses')
   const { data: customers, loading: customersLoading } = useAsyncData<Customer[]>(
     () => (firm ? listCustomers(firm.id) : Promise.resolve([])),
     [firm],
@@ -18,6 +22,11 @@ export default function AdminDashboard() {
     () => (firm ? listPayments(firm.id) : Promise.resolve([])),
     [firm],
     [],
+  )
+  const { data: officeExpenseSummary } = useAsyncData<OfficeExpenseSummary | null>(
+    () => (hasOfficeExpenses ? getOfficeExpenseSummary() : Promise.resolve(null)),
+    [hasOfficeExpenses],
+    null,
   )
   const loading = customersLoading || paymentsLoading
   const totalRevenue = payments.reduce((s, p) => s + p.amount, 0)
@@ -50,6 +59,12 @@ export default function AdminDashboard() {
         <StatCard label="Ongoing" value={customers.filter((c) => c.status === 'Ongoing').length} />
         <StatCard label="Revenue received" value={`₹${totalRevenue.toLocaleString('en-IN')}`} />
         <StatCard label="Leads" value={customers.filter((c) => c.status === 'Lead').length} />
+        {hasOfficeExpenses && (
+          <StatCard
+            label="Office expenses (this month)"
+            value={`₹${Math.round(officeExpenseSummary?.month ?? 0).toLocaleString('en-IN')}`}
+          />
+        )}
       </div>
 
       <div className="mt-6 flex flex-wrap gap-3">

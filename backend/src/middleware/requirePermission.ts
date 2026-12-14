@@ -4,7 +4,13 @@ import { forbidden, unauthorized } from '../utils/httpError'
 
 type PermissionKey = keyof Pick<
   StaffPermission,
-  'viewCustomers' | 'editCustomers' | 'viewPayments' | 'editPayments' | 'uploadDocuments' | 'manageGallery'
+  | 'viewCustomers'
+  | 'editCustomers'
+  | 'viewPayments'
+  | 'editPayments'
+  | 'uploadDocuments'
+  | 'manageGallery'
+  | 'manageOfficeExpenses'
 >
 
 // Mirrors getPermissions()/setPermissions() in frontend/src/lib/staffPermissions.ts.

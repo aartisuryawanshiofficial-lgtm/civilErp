@@ -12,6 +12,7 @@ export class Firm extends Model<InferAttributes<Firm>, InferCreationAttributes<F
   declare phone: string | null
   declare email: string | null
   declare gstin: string | null
+  declare packageId: string | null
   declare createdAt: CreationOptional<Date>
 }
 
@@ -35,6 +36,10 @@ Firm.init(
     phone: { type: DataTypes.STRING(20), allowNull: true },
     email: { type: DataTypes.STRING(150), allowNull: true },
     gstin: { type: DataTypes.STRING(20), allowNull: true },
+    // Which Package (feature bundle) gates this firm's admin/staff access —
+    // null is treated as "unrestricted" by requireFeature.ts, a safety net
+    // that only matters if a package is ever deleted out from under a firm.
+    packageId: { type: DataTypes.UUID, allowNull: true, field: 'package_id' },
     createdAt: { type: DataTypes.DATE },
   },
   { sequelize, modelName: 'Firm', tableName: 'firms' },

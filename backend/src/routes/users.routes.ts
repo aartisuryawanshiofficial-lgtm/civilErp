@@ -75,14 +75,32 @@ usersRouter.put(
   asyncHandler(async (req, res) => {
     await loadStaffInOwnFirm(req)
     const body = req.body as Record<string, boolean>
-    const allowedKeys = ['viewCustomers', 'editCustomers', 'viewPayments', 'editPayments', 'uploadDocuments', 'manageGallery']
+    const allowedKeys = [
+      'viewCustomers',
+      'editCustomers',
+      'viewPayments',
+      'editPayments',
+      'uploadDocuments',
+      'manageGallery',
+      'viewLeads',
+      'viewScheduling',
+      'viewVastuShastra',
+      'manageOfficeExpenses',
+    ]
     const patch: Record<string, boolean> = {}
     for (const key of allowedKeys) {
       if (typeof body[key] === 'boolean') patch[key] = body[key]
     }
     if (Object.keys(patch).length === 0) throw badRequest('No valid permission fields provided.')
 
-    const [perms] = await StaffPermission.upsert({ userId: req.params.id, ...patch })
-    res.json(perms)
+    // A real partial update — NOT upsert(), which (since it builds a full
+    // INSERT ... ON DUPLICATE KEY UPDATE) would fill every column this
+    // caller didn't mention with its bare model default and overwrite the
+    // existing row with those defaults, silently discarding every other
+    // permission already set for this staff member.
+    const existing = await StaffPermission.findByPk(req.params.id)
+    if (!existing) throw notFound('Permissions not found for this user.')
+    await existing.update(patch)
+    res.json(existing)
   }),
 )

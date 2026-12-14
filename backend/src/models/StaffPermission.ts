@@ -9,6 +9,10 @@ export class StaffPermission extends Model<InferAttributes<StaffPermission>, Inf
   declare editPayments: CreationOptional<boolean>
   declare uploadDocuments: CreationOptional<boolean>
   declare manageGallery: CreationOptional<boolean>
+  declare viewLeads: CreationOptional<boolean>
+  declare viewScheduling: CreationOptional<boolean>
+  declare viewVastuShastra: CreationOptional<boolean>
+  declare manageOfficeExpenses: CreationOptional<boolean>
 }
 
 // Defaults mirror frontend/src/lib/staffPermissions.ts's defaultStaffPermissions
@@ -21,6 +25,10 @@ StaffPermission.init(
     editPayments: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'edit_payments' },
     uploadDocuments: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'upload_documents' },
     manageGallery: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'manage_gallery' },
+    viewLeads: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'view_leads' },
+    viewScheduling: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'view_scheduling' },
+    viewVastuShastra: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'view_vastu_shastra' },
+    manageOfficeExpenses: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'manage_office_expenses' },
   },
   { sequelize, modelName: 'StaffPermission', tableName: 'staff_permissions', timestamps: false },
 )

@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import DashboardShell from '../components/DashboardShell'
 import Badge from '../components/Badge'
+import DataTable, { type DataTableColumn } from '../components/DataTable'
 import CustomerFormModal from '../components/CustomerFormModal'
 import ConfirmDialog from '../components/ConfirmDialog'
+import MaskedAmount from '../components/MaskedAmount'
 import { useAuth } from '../context/AuthContext'
 import { useFirm } from '../context/FirmContext'
 import {
@@ -60,6 +62,77 @@ export default function Customers() {
     reload()
   }
 
+  const columns: DataTableColumn<Customer>[] = useMemo(() => {
+    const cols: DataTableColumn<Customer>[] = [
+      {
+        key: 'name',
+        header: 'Name',
+        sortValue: (c) => c.name,
+        render: (c) => (
+          <>
+            <p className="font-medium text-slate-900 dark:text-white">{c.name}</p>
+            <p className="text-xs text-slate-400">{c.phone}</p>
+          </>
+        ),
+      },
+      { key: 'area', header: 'Area', sortValue: (c) => c.area, render: (c) => <span className="text-slate-600 dark:text-slate-300">{c.area}</span> },
+      {
+        key: 'type',
+        header: 'Type',
+        render: (c) => (
+          <div className="flex flex-wrap gap-1">
+            {c.customerTypes.map((t) => (
+              <Badge key={t}>{t}</Badge>
+            ))}
+          </div>
+        ),
+      },
+      {
+        key: 'status',
+        header: 'Status',
+        sortValue: (c) => c.status,
+        render: (c) => <Badge color={statusColor[c.status]}>{c.status}</Badge>,
+      },
+      {
+        key: 'contractValue',
+        header: 'Contract Value',
+        align: 'right',
+        sortValue: (c) => c.contractValue ?? -1,
+        render: (c) =>
+          c.contractValue !== null ? (
+            <span className="text-slate-600 dark:text-slate-300">₹{c.contractValue.toLocaleString('en-IN')}</span>
+          ) : (
+            <MaskedAmount />
+          ),
+      },
+      {
+        key: 'year',
+        header: 'Year',
+        sortValue: (c) => customerYear(c),
+        render: (c) => <span className="text-slate-600 dark:text-slate-300">{customerYear(c)}</span>,
+      },
+    ]
+    if (canEdit) {
+      cols.push({
+        key: 'actions',
+        header: '',
+        align: 'right',
+        render: (c) => (
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              setDeletingId(c.id)
+            }}
+            className="text-xs font-medium text-red-500 hover:underline"
+          >
+            Delete
+          </button>
+        ),
+      })
+    }
+    return cols
+  }, [canEdit])
+
   return (
     <DashboardShell title={user?.role === 'staff' ? 'Staff' : 'Admin'}>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
@@ -108,69 +181,16 @@ export default function Customers() {
 
       {loading && <p className="mt-4 text-sm text-slate-400">Loading…</p>}
 
-      <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400 dark:border-slate-800">
-            <tr>
-              <th className="px-4 py-3">Name</th>
-              <th className="px-4 py-3">Area</th>
-              <th className="px-4 py-3">Type</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Contract Value</th>
-              <th className="px-4 py-3">Year</th>
-              {canEdit && <th className="px-4 py-3" />}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-            {filtered.map((c) => (
-              <tr
-                key={c.id}
-                onClick={() => navigate(`/customers/${c.id}`)}
-                className="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800"
-              >
-                <td className="px-4 py-3">
-                  <p className="font-medium text-slate-900 dark:text-white">{c.name}</p>
-                  <p className="text-xs text-slate-400">{c.phone}</p>
-                </td>
-                <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{c.area}</td>
-                <td className="px-4 py-3">
-                  <div className="flex flex-wrap gap-1">
-                    {c.customerTypes.map((t) => (
-                      <Badge key={t}>{t}</Badge>
-                    ))}
-                  </div>
-                </td>
-                <td className="px-4 py-3">
-                  <Badge color={statusColor[c.status]}>{c.status}</Badge>
-                </td>
-                <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
-                  ₹{c.contractValue.toLocaleString('en-IN')}
-                </td>
-                <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{customerYear(c)}</td>
-                {canEdit && (
-                  <td className="px-4 py-3 text-right">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setDeletingId(c.id)
-                      }}
-                      className="text-xs font-medium text-red-500 hover:underline"
-                    >
-                      Delete
-                    </button>
-                  </td>
-                )}
-              </tr>
-            ))}
-            {filtered.length === 0 && (
-              <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-sm text-slate-400">
-                  No customers match these filters.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+      <div className="mt-4">
+        <DataTable
+          columns={columns}
+          data={filtered}
+          getRowKey={(c) => c.id}
+          onRowClick={(c) => navigate(`/customers/${c.id}`)}
+          defaultSortKey="name"
+          defaultSortDir="asc"
+          emptyMessage="No customers match these filters."
+        />
       </div>
 
       {showForm && <CustomerFormModal onClose={() => setShowForm(false)} onSave={handleCreate} />}

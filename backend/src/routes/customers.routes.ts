@@ -1,12 +1,29 @@
-import { Router } from 'express'
+import { Router, type Request } from 'express'
 import { Op } from 'sequelize'
 import { sequelize } from '../config/database'
-import { Customer, CustomerType, CustomerWorkBasis, CustomerAgreementItem } from '../models'
+import { Customer, CustomerType, CustomerWorkBasis, CustomerAgreementItem, StaffPermission } from '../models'
 import { authenticate } from '../middleware/authenticate'
 import { requireRole, resolveFirmId, resolveOptionalFirmId } from '../middleware/requireRole'
 import { requirePermission } from '../middleware/requirePermission'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, notFound } from '../utils/httpError'
+
+// A staff member with no (or no granted) "View Payments" permission never
+// receives a real contractValue — the field comes back null instead, and
+// the frontend masks it ("🔒 Hidden") rather than silently showing ₹0 or an
+// outstanding balance computed from a figure it never should have seen.
+// Admin/super_admin always see the real value.
+async function canViewContractValue(req: Request): Promise<boolean> {
+  if (!req.user || req.user.role !== 'staff') return true
+  const perms = await StaffPermission.findByPk(req.user.id)
+  return !!perms?.viewPayments
+}
+
+type CustomerJson = Omit<ReturnType<typeof withTags>, 'contractValue'> & { contractValue: number | null }
+
+function maskContractValue(row: CustomerJson): CustomerJson {
+  return { ...row, contractValue: null }
+}
 
 export const customersRouter = Router()
 customersRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'))
@@ -28,6 +45,7 @@ type CustomerBody = {
   expectedCompletionDate?: string
   assignedStaffId?: string
   notes?: string
+  locationUrl?: string
 }
 
 function withTags(customer: Customer) {
@@ -52,6 +70,50 @@ const include = [
   { model: CustomerWorkBasis, as: 'workBasisRows', attributes: ['basis'] },
   { model: CustomerAgreementItem, as: 'agreementItemRows', attributes: ['id', 'section', 'name', 'value'] },
 ]
+
+// Suggested item names per section, grown from everyone's actual usage at
+// this firm — same reasoning as Expense.category: the first person to type
+// "Kitchen Door" under "Doors & Windows" makes it a one-click option for
+// everyone else afterward. Must come before GET /:id so it isn't swallowed
+// by that route.
+customersRouter.get(
+  '/agreement-item-names',
+  asyncHandler(async (req, res) => {
+    const firmId = resolveFirmId(req)
+    const rows = (await CustomerAgreementItem.findAll({
+      attributes: ['section', 'name'],
+      where: { firmId },
+      group: ['section', 'name'],
+      raw: true,
+    })) as unknown as { section: string; name: string }[]
+    const bySection: Record<string, string[]> = {}
+    for (const row of rows) {
+      ;(bySection[row.section] ??= []).push(row.name)
+    }
+    for (const section of Object.keys(bySection)) {
+      bySection[section].sort((a, b) => a.localeCompare(b))
+    }
+    res.json(bySection)
+  }),
+)
+
+// Distinct areas customers are already tagged with — lets the artist-areas
+// field reuse the exact same spelling, so area-based matching works.
+customersRouter.get(
+  '/area-names',
+  asyncHandler(async (req, res) => {
+    const firmId = resolveFirmId(req)
+    const rows = (await Customer.aggregate('area', 'DISTINCT', { plain: false, where: { firmId } })) as {
+      DISTINCT: string | null
+    }[]
+    res.json(
+      rows
+        .map((row) => row.DISTINCT)
+        .filter((v): v is string => !!v)
+        .sort((a, b) => a.localeCompare(b)),
+    )
+  }),
+)
 
 customersRouter.get(
   '/',
@@ -78,10 +140,14 @@ customersRouter.get(
     }
 
     const customers = await Customer.findAll({ where, include, order: [['createdAt', 'DESC']] })
-    let results = customers.map(withTags)
+    let results: CustomerJson[] = customers.map(withTags)
 
     if (type) {
       results = results.filter((c) => c.customerTypes.includes(type))
+    }
+
+    if (!(await canViewContractValue(req))) {
+      results = results.map(maskContractValue)
     }
 
     res.json(results)
@@ -115,6 +181,7 @@ customersRouter.post(
           expectedCompletionDate: body.expectedCompletionDate ?? null,
           assignedStaffId: body.assignedStaffId ?? null,
           notes: body.notes ?? null,
+          locationUrl: body.locationUrl ?? null,
         },
         { transaction: t },
       )
@@ -162,7 +229,8 @@ customersRouter.get(
     const firmId = resolveFirmId(req)
     const customer = await Customer.findOne({ where: { id: req.params.id, firmId }, include })
     if (!customer) throw notFound('Customer not found.')
-    res.json(withTags(customer))
+    const result: CustomerJson = withTags(customer)
+    res.json((await canViewContractValue(req)) ? result : maskContractValue(result))
   }),
 )
 
@@ -191,6 +259,7 @@ customersRouter.patch(
           expectedCompletionDate: body.expectedCompletionDate,
           assignedStaffId: body.assignedStaffId,
           notes: body.notes,
+          locationUrl: body.locationUrl,
         },
         { transaction: t },
       )

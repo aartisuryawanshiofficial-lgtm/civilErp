@@ -4,6 +4,7 @@ import { Customer, Payment } from '../models'
 import { authenticate } from '../middleware/authenticate'
 import { requireRole, resolveFirmId, resolveOptionalFirmId } from '../middleware/requireRole'
 import { requirePermission } from '../middleware/requirePermission'
+import { requireFeature } from '../middleware/requireFeature'
 import { nextReceiptNo } from '../utils/receiptNumber'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, notFound } from '../utils/httpError'
@@ -43,7 +44,7 @@ async function createPaymentWithReceipt(data: NewPaymentData): Promise<Payment> 
 
 // Mounted at /api/v1/customers/:customerId/payments
 export const customerPaymentsRouter = Router({ mergeParams: true })
-customerPaymentsRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'))
+customerPaymentsRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'), requireFeature('payments'))
 
 customerPaymentsRouter.get(
   '/',
@@ -58,7 +59,7 @@ customerPaymentsRouter.get(
 
 // Mounted at /api/v1/payments
 export const paymentsRouter = Router()
-paymentsRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'))
+paymentsRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'), requireFeature('payments'))
 
 paymentsRouter.get(
   '/',

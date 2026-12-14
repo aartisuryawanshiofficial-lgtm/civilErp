@@ -24,6 +24,9 @@ export class Customer extends Model<InferAttributes<Customer>, InferCreationAttr
   declare expectedCompletionDate: string | null
   declare assignedStaffId: string | null
   declare notes: string | null
+  // A Google Maps link to the site, bookmarked once (typically by whoever
+  // does the first site visit) and reused on every later visit.
+  declare locationUrl: string | null
   declare createdAt: CreationOptional<Date>
 }
 
@@ -60,6 +63,7 @@ Customer.init(
     expectedCompletionDate: { type: DataTypes.DATEONLY, allowNull: true, field: 'expected_completion_date' },
     assignedStaffId: { type: DataTypes.UUID, allowNull: true, field: 'assigned_staff_id' },
     notes: { type: DataTypes.TEXT, allowNull: true },
+    locationUrl: { type: DataTypes.STRING(500), allowNull: true, field: 'location_url' },
     createdAt: { type: DataTypes.DATE },
   },
   { sequelize, modelName: 'Customer', tableName: 'customers' },

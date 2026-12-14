@@ -3,6 +3,7 @@ import { Op } from 'sequelize'
 import { Customer, Expense } from '../models'
 import { authenticate } from '../middleware/authenticate'
 import { requireRole, resolveFirmId } from '../middleware/requireRole'
+import { requireFeature } from '../middleware/requireFeature'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, notFound } from '../utils/httpError'
 
@@ -65,7 +66,7 @@ function periodRange(period: Period, anchor: { y: number; m: number; d: number }
 
 // Mounted at /api/v1/customers/:customerId/expenses
 export const customerExpensesRouter = Router({ mergeParams: true })
-customerExpensesRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'))
+customerExpensesRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'), requireFeature('expenses'))
 
 customerExpensesRouter.get(
   '/',
@@ -82,7 +83,7 @@ customerExpensesRouter.get(
 // customer). Every expense belongs to exactly one customer; there is no
 // firm-wide/unassigned expense, by design (see task: "connect with customer").
 export const expensesRouter = Router()
-expensesRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'))
+expensesRouter.use(authenticate, requireRole('admin', 'staff', 'super_admin'), requireFeature('expenses'))
 
 // Every category anyone at this firm has ever typed, so the add-expense
 // form's suggestions grow with real usage instead of a fixed hardcoded
