@@ -1,6 +1,7 @@
 import type { QueryInterface } from 'sequelize'
 import { Umzug, SequelizeStorage, type MigrationFn } from 'umzug'
 import { sequelize } from './config/database'
+import { ensureDefaultSuperAdmin } from './seed'
 
 export type Migration = MigrationFn<QueryInterface>
 
@@ -17,11 +18,15 @@ export async function runMigrations(): Promise<void> {
   const pending = await umzug.pending()
   if (pending.length === 0) {
     console.log('[migrate] database schema already up to date')
-    return
+  } else {
+    console.log(`[migrate] applying ${pending.length} migration(s)...`)
+    await umzug.up()
+    console.log('[migrate] done')
   }
-  console.log(`[migrate] applying ${pending.length} migration(s)...`)
-  await umzug.up()
-  console.log('[migrate] done')
+
+  // Needs the users table to exist, so this runs after migrations rather
+  // than alongside them as a migration of its own — see seed.ts.
+  await ensureDefaultSuperAdmin()
 }
 
 // Allow `npm run migrate` to run this standalone, in addition to being

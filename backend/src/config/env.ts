@@ -33,4 +33,12 @@ export const env = {
     .filter(Boolean),
 
   seedDemo: process.env.SEED_DEMO === 'true',
+
+  // Always ensured to exist (see seed.ts's ensureDefaultSuperAdmin, run from
+  // every migrate) so a brand-new database always has a way to log in,
+  // independent of the much heavier SEED_DEMO fixtures. Change the password
+  // after first login on a real deployment.
+  superAdminName: process.env.SUPER_ADMIN_NAME ?? 'Platform Owner',
+  superAdminEmail: process.env.SUPER_ADMIN_EMAIL ?? 'superadmin@civilerp.com',
+  superAdminPassword: process.env.SUPER_ADMIN_PASSWORD ?? 'SuperAdmin@123',
 }

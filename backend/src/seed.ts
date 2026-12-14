@@ -11,6 +11,28 @@ import {
   Visit,
   GalleryItem,
 } from './models'
+import { env } from './config/env'
+
+// Runs on every migrate (see migrate.ts) — independent of SEED_DEMO, so a
+// brand-new production database always has exactly one way to log in,
+// without pulling in the full demo dataset below. Idempotent: does nothing
+// once any super_admin row exists, so it never resets a password that was
+// already changed after first login.
+export async function ensureDefaultSuperAdmin(): Promise<void> {
+  const existing = await User.findOne({ where: { role: 'super_admin' } })
+  if (existing) return
+
+  await User.create({
+    name: env.superAdminName,
+    username: env.superAdminEmail,
+    passwordHash: await bcrypt.hash(env.superAdminPassword, 10),
+    role: 'super_admin',
+    firmId: null,
+  })
+  console.log(
+    `[seed] created default super admin (${env.superAdminEmail}) — change this password after first login.`,
+  )
+}
 
 function placeholderSvg(label: string, color: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><rect width="640" height="420" fill="${color}"/><text x="24" y="396" font-family="system-ui,sans-serif" font-size="20" font-weight="600" fill="white">${label.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text></svg>`

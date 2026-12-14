@@ -21,14 +21,19 @@ to this API is a separate follow-up, not part of this backend.
 
 ## Local development
 
+See **`DATABASE_SETUP.md`** for full step-by-step database setup (including
+a Docker option). Short version:
+
 1. Have a MySQL (or MariaDB) server running locally.
 2. `cp .env.example .env` and fill in your local DB credentials.
 3. `npm install`
-4. `npm run migrate` — creates all tables.
-5. `npm run seed` — inserts the same demo data as
-   `frontend/src/lib/seedDemoData.ts` (idempotent — skips if a firm already
-   exists). Demo logins:
-   - `superadmin@civilerp.com` / `SuperAdmin@123`
+4. `npm run migrate` — creates all tables, and also ensures a default
+   super admin login exists (`superadmin@civilerp.com` / `SuperAdmin@123`
+   unless overridden — see `DATABASE_SETUP.md` § 4) even if you skip step 5.
+5. `npm run seed` — inserts the full demo dataset (one firm with sample
+   customers, payments, etc. — same fixtures as
+   `frontend/src/lib/seedDemoData.ts`; idempotent, skips if a firm already
+   exists). Adds two more demo logins on top of the super admin from step 4:
    - `admin@civilerp.com` / `Admin@123`
    - `staff@civilerp.com` / `Staff@123`
 6. `npm run dev` — starts the API on `http://localhost:3001` with hot reload.
@@ -74,10 +79,12 @@ assumed — basic shared plans often don't include it.
    (or let hPanel run `npm install` itself after upload).
 4. **First boot runs migrations automatically.** `server.ts` calls
    `runMigrations()` on every startup; it's idempotent (checks Sequelize's
-   `SequelizeMeta` table), so no manual CLI/SSH step is required. Set
-   `SEED_DEMO=true` as an env var for exactly one boot if you also want the
-   demo fixtures inserted (it's a no-op once a firm already exists) — then
-   set it back to `false`.
+   `SequelizeMeta` table), so no manual CLI/SSH step is required. This also
+   creates a default super admin login if none exists yet — see
+   `DATABASE_SETUP.md` § 4 for the credentials and how to override them
+   before first boot. Set `SEED_DEMO=true` as an env var for exactly one
+   boot if you additionally want the full demo fixtures inserted (it's a
+   no-op once a firm already exists) — then set it back to `false`.
 5. **Uploads** go to `backend/uploads/<firmId>/...` on Hostinger's own disk,
    served at `/uploads/...`. This is fine at the current scale; if file
    volume grows large, swap `middleware/upload.ts`'s disk storage for an
