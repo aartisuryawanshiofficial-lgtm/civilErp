@@ -1,3 +1,10 @@
+# Full Civil ERP stack for local Docker use.
+#
+#   docker compose up -d --build        # MySQL + API + web app
+#   docker compose up -d mysql          # just the database (for `npm run dev`)
+#
+# Web app: http://localhost:8080   API: http://localhost:3001/api/v1
+# Override any ${...} value below with a .env file next to this one.
 services:
   mysql:
     image: mysql:8
@@ -16,5 +23,50 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build: ./backend
+    container_name: civil-erp-api
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-civil_erp}
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-rootpass}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-12h}
+      UPLOAD_DIR: uploads
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-15}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+      SEED_DEMO: ${SEED_DEMO:-false}
+      SUPER_ADMIN_NAME: ${SUPER_ADMIN_NAME:-Platform Owner}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-superadmin@civilerp.com}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-SuperAdmin@123}
+    ports:
+      - "${API_PORT:-3001}:3001"
+    volumes:
+      - civil_erp_uploads:/app/uploads
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Baked into the bundle at build time: the browser calls this URL.
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3001/api/v1}
+        VITE_ERP_HOST: ${VITE_ERP_HOST:-localhost}
+        VITE_SITE_API_KEY: ${VITE_SITE_API_KEY:-}
+    container_name: civil-erp-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
 volumes:
   civil_erp_mysql_data:
+  civil_erp_uploads:
