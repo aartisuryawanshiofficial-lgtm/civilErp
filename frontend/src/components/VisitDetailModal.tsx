@@ -60,6 +60,8 @@ export default function VisitDetailModal({ visit, customer, visitHistory, onClos
       setPayAmount('')
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the visit.')
     } finally {
       setSubmitting(false)
     }
