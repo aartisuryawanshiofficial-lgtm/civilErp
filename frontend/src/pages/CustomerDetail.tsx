@@ -575,14 +575,28 @@ function PaymentsTab({
   const [editMode, setEditMode] = useState<PaymentMode>('UPI')
   const [editMilestone, setEditMilestone] = useState('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
 
   async function handleAdd(e: FormEvent) {
     e.preventDefault()
-    if (!amount) return
-    await createPayment({ firmId, customerId, amount: Number(amount), date, mode, milestone: milestone || undefined })
-    setAmount('')
-    setMilestone('')
-    onChange()
+    if (saving) return
+    if (!amount || Number(amount) <= 0) {
+      setError('Enter an amount greater than 0.')
+      return
+    }
+    setSaving(true)
+    setError('')
+    try {
+      await createPayment({ firmId, customerId, amount: Number(amount), date, mode, milestone: milestone || undefined })
+      setAmount('')
+      setMilestone('')
+      onChange()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the payment.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   function startEdit(p: Payment) {
@@ -623,9 +637,14 @@ function PaymentsTab({
             <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Milestone</span>
             <input value={milestone} onChange={(e) => setMilestone(e.target.value)} className="input" placeholder="e.g. Advance" />
           </label>
-          <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
-            Record payment
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+          >
+            {saving ? 'Saving…' : 'Record payment'}
           </button>
+          {error && <span className="basis-full text-sm text-red-600">{error}</span>}
         </form>
       )}
 

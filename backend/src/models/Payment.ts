@@ -36,8 +36,14 @@ Payment.init(
     milestone: { type: DataTypes.STRING(100), allowNull: true },
     reference: { type: DataTypes.STRING(100), allowNull: true },
     remarks: { type: DataTypes.STRING(255), allowNull: true },
-    receiptNo: { type: DataTypes.STRING(50), allowNull: false, unique: true, field: 'receipt_no' },
+    receiptNo: { type: DataTypes.STRING(50), allowNull: false, field: 'receipt_no' },
     createdAt: { type: DataTypes.DATE },
   },
-  { sequelize, modelName: 'Payment', tableName: 'payments' },
+  {
+    sequelize,
+    modelName: 'Payment',
+    tableName: 'payments',
+    // Receipt numbers are unique per firm, not globally (migration 038).
+    indexes: [{ unique: true, fields: ['firm_id', 'receipt_no'], name: 'payments_firm_id_receipt_no' }],
+  },
 )
