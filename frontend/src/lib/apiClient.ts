@@ -42,6 +42,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const data = text ? JSON.parse(text) : null
 
   if (!res.ok) {
+    // A login token lasts JWT_EXPIRES_IN (12h by default). A tab left open
+    // longer keeps showing the app, but every save then fails with 401, so
+    // tell the user plainly what to do instead of "Invalid or expired token."
+    if (res.status === 401 && token && path !== '/auth/login') {
+      throw new Error('Your login session has expired. Please log out and log in again, then retry.')
+    }
     const message = (data && typeof data === 'object' && 'error' in data && data.error) || `Request failed (${res.status})`
     throw new Error(message)
   }

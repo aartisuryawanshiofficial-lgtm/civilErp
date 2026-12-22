@@ -14,7 +14,8 @@ import type { DesignTags } from '../data/designTags'
 
 interface GalleryUploadModalProps {
   onClose: () => void
-  onSave: (data: { title: string; file?: File; tags: DesignTags; isPublic: boolean }) => void
+  // May return a promise: the modal waits for it and shows its error, if any.
+  onSave: (data: { title: string; file?: File; tags: DesignTags; isPublic: boolean }) => void | Promise<void>
   initialTags?: Partial<DesignTags>
   initial?: { title: string; imageUrl: string; tags: DesignTags; isPublic: boolean }
 }
@@ -35,6 +36,7 @@ export default function GalleryUploadModal({ onClose, onSave, initialTags, initi
   const [viewType, setViewType] = useState(tags?.viewType ?? '')
   const [isPublic, setIsPublic] = useState(initial?.isPublic ?? false)
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
 
   // Revoke the blob URL we create for the preview once it's no longer needed.
   useEffect(() => {
@@ -47,32 +49,49 @@ export default function GalleryUploadModal({ onClose, onSave, initialTags, initi
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const selected = e.target.files?.[0]
     if (!selected) return
+    if (!selected.type.startsWith('image/')) {
+      setError('Please choose an image file (JPG, PNG, WebP…).')
+      e.target.value = ''
+      return
+    }
+    setError('')
     setFile(selected)
     setPreviewUrl(URL.createObjectURL(selected))
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!title || !previewUrl) {
+    if (saving) return
+    if (!title.trim() || !previewUrl) {
       setError('Please add a title and an image.')
       return
     }
-    onSave({
-      title,
-      file,
-      isPublic,
-      tags: {
-        workType,
-        bhk: bhk || undefined,
-        plotType: plotType || undefined,
-        plotSize: plotSize || undefined,
-        structureType: structureType || undefined,
-        usageType: usageType || undefined,
-        floors: floors || undefined,
-        sqftRange: sqftRange || undefined,
-        viewType: viewType || undefined,
-      },
-    })
+    setError('')
+    setSaving(true)
+    try {
+      await onSave({
+        title,
+        file,
+        isPublic,
+        tags: {
+          workType,
+          bhk: bhk || undefined,
+          plotType: plotType || undefined,
+          plotSize: plotSize || undefined,
+          structureType: structureType || undefined,
+          usageType: usageType || undefined,
+          floors: floors || undefined,
+          sqftRange: sqftRange || undefined,
+          viewType: viewType || undefined,
+        },
+      })
+    } catch (err) {
+      // Previously a failed upload (too large, no permission, network…) left
+      // the modal open with no feedback, so it looked like nothing happened.
+      setError(err instanceof Error ? err.message : 'Could not save the image. Please try again.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -116,8 +135,12 @@ export default function GalleryUploadModal({ onClose, onSave, initialTags, initi
           <button type="button" onClick={onClose} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 dark:border-slate-700 dark:text-slate-300">
             Cancel
           </button>
-          <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
-            {initial ? 'Save changes' : 'Add to gallery'}
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+          >
+            {saving ? 'Uploading…' : initial ? 'Save changes' : 'Add to gallery'}
           </button>
         </div>
       </form>

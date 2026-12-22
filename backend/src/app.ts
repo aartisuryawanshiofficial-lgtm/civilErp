@@ -66,6 +66,9 @@ app.use(
 app.use(express.json({ limit: '2mb' }))
 app.use(express.urlencoded({ extended: true }))
 if (!env.isProduction) app.use(morgan('dev'))
+// In production, log only failed requests (4xx/5xx), so a rejected upload or
+// expired login is visible in the server logs instead of leaving no trace.
+else app.use(morgan('tiny', { skip: (_req, res) => res.statusCode < 400 }))
 
 // Uploaded files (documents, gallery images) are served statically.
 app.use('/uploads', express.static(uploadRoot))

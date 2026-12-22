@@ -1,4 +1,5 @@
-import { Router } from 'express'
+import fs from 'fs'
+import { Router, type Request } from 'express'
 import { GalleryItem } from '../models'
 import { authenticate } from '../middleware/authenticate'
 import { requireRole, resolveFirmId } from '../middleware/requireRole'
@@ -7,6 +8,16 @@ import { requireFeature } from '../middleware/requireFeature'
 import { upload, uploadedFileUrl } from '../middleware/upload'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, notFound } from '../utils/httpError'
+
+// The gallery only shows pictures, so reject any other file type up front
+// (and delete what multer already saved) rather than storing a file that
+// would just render as a broken image.
+function assertImageUpload(req: Request) {
+  if (req.file && !req.file.mimetype.startsWith('image/')) {
+    fs.unlink(req.file.path, () => undefined)
+    throw badRequest('Please choose an image file (JPG, PNG, WebP…).')
+  }
+}
 
 const TAG_FIELDS = ['bhk', 'plotType', 'plotSize', 'structureType', 'usageType', 'workType', 'floors', 'sqftRange', 'viewType'] as const
 
@@ -37,6 +48,7 @@ galleryRouter.post(
   requirePermission('manageGallery'),
   upload.single('image'),
   asyncHandler(async (req, res) => {
+    assertImageUpload(req)
     const firmId = resolveFirmId(req)
     const body = req.body as Record<string, string>
     if (!body.title || !body.workType) throw badRequest('title and workType are required.')
@@ -70,6 +82,7 @@ galleryRouter.patch(
   requirePermission('manageGallery'),
   upload.single('image'), // optional — lets an edit also replace the image file
   asyncHandler(async (req, res) => {
+    assertImageUpload(req)
     const firmId = resolveFirmId(req)
     const item = await GalleryItem.findOne({ where: { id: req.params.id, firmId } })
     if (!item) throw notFound('Gallery item not found.')

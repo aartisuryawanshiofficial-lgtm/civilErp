@@ -59,7 +59,7 @@ export default function Gallery() {
   })
 
   async function handleUpload(data: { title: string; file?: File; tags: DesignTags; isPublic: boolean }) {
-    if (!firm) return
+    if (!firm) throw new Error('Your firm details are still loading. Please try again in a moment.')
     await createGalleryItem({ firmId: firm.id, ...data })
     setShowUpload(false)
     reload()
