@@ -23,6 +23,7 @@ import { MaterialVendor } from './MaterialVendor'
 import { VendorMaterial } from './VendorMaterial'
 import { VendorRating } from './VendorRating'
 import { VendorCategory } from './VendorCategory'
+import { MaterialCatalogItem } from './MaterialCatalogItem'
 
 Firm.hasMany(User, { foreignKey: 'firmId' })
 User.belongsTo(Firm, { foreignKey: 'firmId' })
@@ -132,4 +133,5 @@ export {
   VendorMaterial,
   VendorRating,
   VendorCategory,
+  MaterialCatalogItem,
 }

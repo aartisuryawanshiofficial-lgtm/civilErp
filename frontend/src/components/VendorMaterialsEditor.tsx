@@ -1,6 +1,7 @@
-import { listVendorMaterialNames, vendorMaterialQualities, vendorMaterialSupplyTypes, type MaterialInput } from '../lib/vendors'
-import { suggestedVendorMaterials, suggestedVendorUnits } from '../data/vendorMaterials'
+import { listMaterialCatalog, vendorMaterialQualities, vendorMaterialSupplyTypes, type MaterialCatalogItem, type MaterialInput } from '../lib/vendors'
+import { suggestedVendorUnits } from '../data/vendorMaterials'
 import SearchableSelect from './SearchableSelect'
+import MaterialNameSelect from './MaterialNameSelect'
 import { useAsyncData } from '../lib/useAsyncData'
 
 interface VendorMaterialsEditorProps {
@@ -9,10 +10,17 @@ interface VendorMaterialsEditorProps {
 }
 
 export default function VendorMaterialsEditor({ materials, onChange }: VendorMaterialsEditorProps) {
-  // Material names anyone at this firm has typed before, merged with the
-  // static starter suggestions — same "grows from real usage" pattern as
-  // AgreementItemsEditor.
-  const { data: usedNames } = useAsyncData<string[]>(() => listVendorMaterialNames(), [], [])
+  // The firm's own material list — editable from the dropdown itself
+  // (add custom / rename / remove), see MaterialNameSelect.
+  const { data: catalog, reload: reloadCatalog } = useAsyncData<MaterialCatalogItem[]>(() => listMaterialCatalog(), [], [])
+
+  function handleCatalogChanged(change?: { renamedFrom: string; renamedTo: string }) {
+    reloadCatalog()
+    if (change) {
+      const from = change.renamedFrom.toLowerCase()
+      onChange(materials.map((m) => (m.materialName.trim().toLowerCase() === from ? { ...m, materialName: change.renamedTo } : m)))
+    }
+  }
 
   function updateMaterial(i: number, patch: Partial<MaterialInput>) {
     onChange(materials.map((m, idx) => (idx === i ? { ...m, ...patch } : m)))
@@ -33,14 +41,15 @@ export default function VendorMaterialsEditor({ materials, onChange }: VendorMat
         const inProgress = materials
           .filter((other, idx) => idx !== i && other.materialName.trim())
           .map((other) => other.materialName.trim())
-        const suggestions = [...new Set([...suggestedVendorMaterials, ...usedNames, ...inProgress])].sort((a, b) => a.localeCompare(b))
 
         return (
           <div key={i} className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 p-2 dark:border-slate-700">
-            <SearchableSelect
+            <MaterialNameSelect
               value={material.materialName}
               onChange={(materialName) => updateMaterial(i, { materialName })}
-              options={suggestions}
+              catalog={catalog}
+              onCatalogChanged={handleCatalogChanged}
+              extraOptions={inProgress}
               placeholder="Search or add a material…"
               className="min-w-[160px] flex-1"
             />

@@ -6,6 +6,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import VendorFormModal from '../components/VendorFormModal'
 import RatingModal from '../components/RatingModal'
+import MaterialFormModal from '../components/MaterialFormModal'
 import { useAuth } from '../context/AuthContext'
 import { useFirm } from '../context/FirmContext'
 import {
@@ -16,6 +17,10 @@ import {
   deleteVendor,
   createVendorRating,
   listVendorCategoryNames,
+  addVendorMaterial,
+  updateVendorMaterial,
+  deleteVendorMaterial,
+  type MaterialInput,
   type MaterialVendor,
   type VendorDetail,
   type VendorMaterial,
@@ -32,6 +37,9 @@ export default function Vendors() {
   const [detailId, setDetailId] = useState<string | null>(null)
   const [showRatingFor, setShowRatingFor] = useState<MaterialVendor | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  // null = closed; { material: null } = adding a new one; otherwise editing that material.
+  const [materialForm, setMaterialForm] = useState<{ material: VendorMaterial | null } | null>(null)
+  const [deletingMaterial, setDeletingMaterial] = useState<VendorMaterial | null>(null)
 
   const { data: vendors, loading, reload } = useAsyncData<MaterialVendor[]>(() => listVendors(), [], [])
   const { data: usedCategories } = useAsyncData<string[]>(() => listVendorCategoryNames(), [], [])
@@ -72,6 +80,15 @@ export default function Vendors() {
     if (detailId === vendor.id) reloadDetail()
   }
 
+  async function handleSaveMaterial(data: MaterialInput) {
+    if (!detailId || !materialForm) return
+    if (materialForm.material) await updateVendorMaterial(detailId, materialForm.material.id, data)
+    else await addVendorMaterial(detailId, data)
+    setMaterialForm(null)
+    reload()
+    reloadDetail()
+  }
+
   const materialColumns: DataTableColumn<VendorMaterial>[] = useMemo(
     () => [
       {
@@ -104,6 +121,21 @@ export default function Vendors() {
         header: 'Supply type',
         sortValue: (m) => m.supplyType ?? '',
         render: (m) => <span className="text-slate-600 dark:text-slate-300">{m.supplyType || '—'}</span>,
+      },
+      {
+        key: 'actions',
+        header: '',
+        align: 'right',
+        render: (m) => (
+          <div className="flex justify-end gap-3">
+            <button type="button" onClick={() => setMaterialForm({ material: m })} className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+              Edit
+            </button>
+            <button type="button" onClick={() => setDeletingMaterial(m)} className="text-xs font-medium text-red-500 hover:underline">
+              Delete
+            </button>
+          </div>
+        ),
       },
     ],
     [],
@@ -242,7 +274,16 @@ export default function Vendors() {
                   )}
                 </div>
                 <div className="col-span-2">
-                  <p className="text-xs text-slate-400">Materials supplied</p>
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs text-slate-400">Materials supplied</p>
+                    <button
+                      type="button"
+                      onClick={() => setMaterialForm({ material: null })}
+                      className="rounded-md border border-indigo-300 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300"
+                    >
+                      + Add material
+                    </button>
+                  </div>
                   {detail.materials.length ? (
                     <div className="mt-1">
                       <DataTable
@@ -257,7 +298,7 @@ export default function Vendors() {
                       />
                     </div>
                   ) : (
-                    <p className="font-medium text-slate-900 dark:text-white">—</p>
+                    <p className="mt-1 text-sm text-slate-400">No materials yet. Use “+ Add material” to add one.</p>
                   )}
                 </div>
               </div>
@@ -309,6 +350,30 @@ export default function Vendors() {
 
       {editing && (
         <VendorFormModal initial={editing} categoryOptions={categoryOptions} onClose={() => setEditing(null)} onSave={(data) => handleUpdate(editing.id, data)} />
+      )}
+
+      {materialForm && detail && (
+        <MaterialFormModal
+          key={materialForm.material?.id ?? 'new'}
+          vendorName={detail.name}
+          initial={materialForm.material}
+          onClose={() => setMaterialForm(null)}
+          onSave={handleSaveMaterial}
+        />
+      )}
+
+      {deletingMaterial && detailId && (
+        <ConfirmDialog
+          title={`Delete "${deletingMaterial.materialName}"?`}
+          message="This removes the material from this vendor. This cannot be undone."
+          onConfirm={async () => {
+            await deleteVendorMaterial(detailId, deletingMaterial.id)
+            setDeletingMaterial(null)
+            reload()
+            reloadDetail()
+          }}
+          onCancel={() => setDeletingMaterial(null)}
+        />
       )}
 
       {showRatingFor && (

@@ -80,6 +80,42 @@ export function deleteVendor(id: string): Promise<void> {
   return apiDelete(`/vendors/${id}`)
 }
 
+// The firm's own editable list of material names (vendor form dropdown).
+export interface MaterialCatalogItem {
+  id: string
+  name: string
+}
+
+export function listMaterialCatalog(): Promise<MaterialCatalogItem[]> {
+  return apiGet<MaterialCatalogItem[]>('/vendors/material-catalog')
+}
+
+export function addCatalogMaterial(name: string): Promise<MaterialCatalogItem> {
+  return apiPost<MaterialCatalogItem>('/vendors/material-catalog', { name })
+}
+
+// Also renames the material on every vendor that already lists it.
+export function renameCatalogMaterial(id: string, name: string): Promise<MaterialCatalogItem> {
+  return apiPatch<MaterialCatalogItem>(`/vendors/material-catalog/${id}`, { name })
+}
+
+export function deleteCatalogMaterial(id: string): Promise<void> {
+  return apiDelete(`/vendors/material-catalog/${id}`)
+}
+
+// One material at a time, from the vendor's detail view.
+export function addVendorMaterial(vendorId: string, data: MaterialInput): Promise<VendorMaterial> {
+  return apiPost<VendorMaterial>(`/vendors/${vendorId}/materials`, data)
+}
+
+export function updateVendorMaterial(vendorId: string, materialId: string, data: MaterialInput): Promise<VendorMaterial> {
+  return apiPatch<VendorMaterial>(`/vendors/${vendorId}/materials/${materialId}`, data)
+}
+
+export function deleteVendorMaterial(vendorId: string, materialId: string): Promise<void> {
+  return apiDelete(`/vendors/${vendorId}/materials/${materialId}`)
+}
+
 export interface CreateVendorRatingInput {
   customerId?: string
   rating: number

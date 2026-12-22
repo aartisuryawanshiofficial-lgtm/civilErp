@@ -23,12 +23,16 @@ export default function SearchableSelect({ value, onChange, options, placeholder
     function handleOutside(e: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false)
-        setQuery(value)
+        // Keep what was typed (a custom value) instead of silently throwing
+        // it away when the user clicks elsewhere without picking "+ Add".
+        const typed = query.trim()
+        if (typed && typed !== value) onChange(typed)
+        else setQuery(value)
       }
     }
     document.addEventListener('mousedown', handleOutside)
     return () => document.removeEventListener('mousedown', handleOutside)
-  }, [open, value])
+  }, [open, value, query, onChange])
 
   const q = query.trim().toLowerCase()
   const filtered = q ? options.filter((o) => o.toLowerCase().includes(q)) : options
