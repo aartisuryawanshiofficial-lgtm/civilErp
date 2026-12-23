@@ -1,4 +1,4 @@
-export type RoleCode = 'super_admin' | 'admin' | 'staff'
+export type RoleCode = 'super_admin' | 'admin' | 'staff' | 'employee'
 
 export interface DemoAccount {
   roleCode: RoleCode

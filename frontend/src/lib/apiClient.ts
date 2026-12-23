@@ -76,6 +76,19 @@ export function apiPut<T>(path: string, body?: unknown): Promise<T> {
   return request<T>(path, { method: 'PUT', body: toBody(body) })
 }
 
+// Downloads a file (e.g. a salary slip PDF) from an authenticated endpoint
+// and saves it with the given name; also usable to open it in a new tab.
+export async function apiFetchBlob(path: string): Promise<Blob> {
+  const token = getAuthToken()
+  const res = await fetch(`${API_BASE}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  if (!res.ok) {
+    if (res.status === 401 && token) throw new Error('Your login session has expired. Please log out and log in again, then retry.')
+    const data = await res.json().catch(() => null)
+    throw new Error((data && data.error) || `Download failed (${res.status})`)
+  }
+  return res.blob()
+}
+
 export function apiDelete<T = void>(path: string): Promise<T> {
   return request<T>(path, { method: 'DELETE' })
 }

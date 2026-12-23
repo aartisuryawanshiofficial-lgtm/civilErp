@@ -18,6 +18,8 @@ export interface StaffPermissions {
   // an Office Expense entry — see requirePermission('manageOfficeExpenses')
   // on the backend.
   manageOfficeExpenses: boolean
+  // Shows the "Send note" option on the staff dashboard — see notes.routes.ts.
+  sendNotes: boolean
 }
 
 export const defaultStaffPermissions: StaffPermissions = {
@@ -31,6 +33,7 @@ export const defaultStaffPermissions: StaffPermissions = {
   viewScheduling: true,
   viewVastuShastra: true,
   manageOfficeExpenses: true,
+  sendNotes: true,
 }
 
 // A staff member who hasn't been granted "View Payments" never sees a real

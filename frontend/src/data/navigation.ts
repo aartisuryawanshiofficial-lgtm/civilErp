@@ -23,6 +23,9 @@ export type IconName =
   | 'package'
   | 'layers'
   | 'receipt'
+  | 'id-card'
+  | 'banknote'
+  | 'briefcase'
 
 export interface NavItem {
   label: string
@@ -61,7 +64,9 @@ export const navByRole: Record<RoleCode, NavItem[]> = {
     { label: 'Documents', to: '/admin/documents', icon: 'file-text', featureKey: 'documents' },
     { label: 'Scheduling', to: '/admin/scheduling', icon: 'calendar', featureKey: 'scheduling' },
     { label: 'Website Content', to: '/admin/website', icon: 'globe', featureKey: 'websiteContent' },
-    { label: 'Staff', to: '/admin/staff', icon: 'user-check' },
+    { label: 'Staff Details', to: '/admin/staff-details', icon: 'id-card' },
+    { label: 'Employees', to: '/admin/employees', icon: 'briefcase', featureKey: 'staffSalary' },
+    { label: 'Salary & Payslips', to: '/admin/salary', icon: 'banknote', featureKey: 'staffSalary' },
     { label: 'Permission Matrix', to: '/admin/permissions', icon: 'shield' },
     { label: 'Reports', to: '/admin/reports', icon: 'bar-chart' },
     { label: 'Firm Settings', to: '/admin/settings', icon: 'settings' },
@@ -80,5 +85,8 @@ export const navByRole: Record<RoleCode, NavItem[]> = {
       featureKey: 'officeExpenses',
       staffPermissionKey: 'manageOfficeExpenses',
     },
+    { label: 'My Salary', to: '/staff/my-salary', icon: 'banknote', featureKey: 'staffSalary' },
   ],
+  // Employees only have their own salary portal (slips + notes).
+  employee: [{ label: 'My Salary', to: '/employee', icon: 'banknote', featureKey: 'staffSalary' }],
 }

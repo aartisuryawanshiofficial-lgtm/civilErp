@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import DashboardShell from '../components/DashboardShell'
 import FirmLogo from '../components/FirmLogo'
 import StatCard from '../components/StatCard'
+import NotesPanel from '../components/NotesPanel'
 import { useFirm } from '../context/FirmContext'
 import { listCustomers, type Customer } from '../lib/customers'
 import { getOfficeExpenseSummary, type OfficeExpenseSummary } from '../lib/officeExpenses'
@@ -70,6 +71,8 @@ export default function AdminDashboard() {
           View Reports
         </Link>
       </div>
+
+      <NotesPanel />
     </DashboardShell>
   )
 }

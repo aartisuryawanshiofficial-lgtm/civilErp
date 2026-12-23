@@ -7,6 +7,7 @@ const ROLE_HOME: Record<RoleCode, string> = {
   super_admin: '/super-admin',
   admin: '/admin',
   staff: '/staff',
+  employee: '/employee',
 }
 
 const FEATURES = [

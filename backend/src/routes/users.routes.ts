@@ -86,6 +86,7 @@ usersRouter.put(
       'viewScheduling',
       'viewVastuShastra',
       'manageOfficeExpenses',
+      'sendNotes',
     ]
     const patch: Record<string, boolean> = {}
     for (const key of allowedKeys) {
