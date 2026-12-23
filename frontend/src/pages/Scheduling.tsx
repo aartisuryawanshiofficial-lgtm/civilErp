@@ -5,6 +5,7 @@ import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Calendar from '../components/Calendar'
 import VisitDetailModal from '../components/VisitDetailModal'
+import OptionSelect from '../components/OptionSelect'
 import { useAuth } from '../context/AuthContext'
 import { useFirm } from '../context/FirmContext'
 import {
@@ -346,11 +347,7 @@ function ScheduleVisitModal({
           </label>
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Type</span>
-            <select value={type} onChange={(e) => setType(e.target.value as VisitType)} className="input">
-              {visitTypes.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
+            <OptionSelect listKey="visitType" options={visitTypes} value={type} onChange={setType} className="input" />
           </label>
         </div>
 

@@ -1,14 +1,18 @@
 import { DataTypes, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes } from 'sequelize'
 import { sequelize } from '../config/database'
 
-export type DocumentCategory =
-  | '3D Layout'
-  | '2D Layout'
-  | 'Permission / Approval Paperwork'
-  | 'Progress Report'
-  | 'Payment Receipt'
-  | 'Agreement / Bond'
-  | 'Other'
+// Built-in categories; a firm can add its own (custom dropdown options,
+// list 'documentCategory'), so the column is a plain string.
+export const DOCUMENT_CATEGORIES = [
+  '3D Layout',
+  '2D Layout',
+  'Permission / Approval Paperwork',
+  'Progress Report',
+  'Payment Receipt',
+  'Agreement / Bond',
+  'Other',
+] as const
+export type DocumentCategory = string
 
 export class CustomerDocument extends Model<InferAttributes<CustomerDocument>, InferCreationAttributes<CustomerDocument>> {
   declare id: CreationOptional<string>
@@ -29,18 +33,7 @@ CustomerDocument.init(
     id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
     firmId: { type: DataTypes.UUID, allowNull: false, field: 'firm_id' },
     customerId: { type: DataTypes.UUID, allowNull: false, field: 'customer_id' },
-    category: {
-      type: DataTypes.ENUM(
-        '3D Layout',
-        '2D Layout',
-        'Permission / Approval Paperwork',
-        'Progress Report',
-        'Payment Receipt',
-        'Agreement / Bond',
-        'Other',
-      ),
-      allowNull: false,
-    },
+    category: { type: DataTypes.STRING(50), allowNull: false },
     title: { type: DataTypes.STRING(200), allowNull: false },
     fileUrl: { type: DataTypes.TEXT, allowNull: true, field: 'file_url' },
     fileType: { type: DataTypes.STRING(50), allowNull: true, field: 'file_type' },

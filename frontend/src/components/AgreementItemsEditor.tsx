@@ -3,6 +3,7 @@ import { listAgreementItemNames } from '../lib/customers'
 import { agreementSections, suggestedAgreementItems } from '../data/agreementItems'
 import SearchableSelect from './SearchableSelect'
 import { useAsyncData } from '../lib/useAsyncData'
+import OptionSelect from './OptionSelect'
 
 interface AgreementItemsEditorProps {
   items: AgreementItem[]
@@ -41,17 +42,16 @@ export default function AgreementItemsEditor({ items, onChange }: AgreementItems
 
         return (
           <div key={i} className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 p-2 dark:border-slate-700">
-            <select
-              value={item.section}
-              onChange={(e) => updateItem(i, { section: e.target.value, name: '' })}
-              className="input w-auto text-sm"
-            >
-              {agreementSections.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
+            <div className="w-auto">
+              <OptionSelect
+                listKey="agreementSection"
+                options={agreementSections}
+                value={item.section}
+                onChange={(section) => updateItem(i, { section, name: '' })}
+                className="input w-auto text-sm"
+                ariaLabel="Section"
+              />
+            </div>
 
             <SearchableSelect
               value={item.name}

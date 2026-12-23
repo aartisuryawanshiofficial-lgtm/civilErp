@@ -18,8 +18,13 @@ export interface StaffPermissions {
   // an Office Expense entry — see requirePermission('manageOfficeExpenses')
   // on the backend.
   manageOfficeExpenses: boolean
-  // Shows the "Send note" option on the staff dashboard — see notes.routes.ts.
+  // Shows the "Send note" option in the Notes module — see notes.routes.ts.
   sendNotes: boolean
+  // Whether the Notes module (nav item, page and notes API) is available at all.
+  viewNotes: boolean
+  // May add a new value to a dropdown ("+ Add new option…") — see
+  // components/OptionSelect.tsx. Off by default; the admin grants it.
+  addDropdownOptions: boolean
 }
 
 export const defaultStaffPermissions: StaffPermissions = {
@@ -34,6 +39,8 @@ export const defaultStaffPermissions: StaffPermissions = {
   viewVastuShastra: true,
   manageOfficeExpenses: true,
   sendNotes: true,
+  viewNotes: true,
+  addDropdownOptions: false,
 }
 
 // A staff member who hasn't been granted "View Payments" never sees a real

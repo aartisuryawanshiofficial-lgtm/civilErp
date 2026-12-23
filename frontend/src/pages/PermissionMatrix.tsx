@@ -17,7 +17,9 @@ const permissionColumns: { key: keyof StaffPermissions; label: string }[] = [
   { key: 'viewScheduling', label: 'See Scheduling' },
   { key: 'viewVastuShastra', label: 'See Vastu Shastra' },
   { key: 'manageOfficeExpenses', label: 'Office Expenses' },
+  { key: 'viewNotes', label: 'View Notes' },
   { key: 'sendNotes', label: 'Send Notes' },
+  { key: 'addDropdownOptions', label: 'Add Dropdown Options' },
 ]
 
 export default function PermissionMatrix() {

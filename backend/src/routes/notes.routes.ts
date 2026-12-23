@@ -15,6 +15,17 @@ import { badRequest, forbidden, notFound } from '../utils/httpError'
 export const notesRouter = Router()
 notesRouter.use(authenticate, requireRole('admin', 'staff', 'employee'))
 
+// Staff need "View Notes" (Permission Matrix) to use the Notes module at all.
+notesRouter.use(
+  asyncHandler(async (req, _res, next) => {
+    if (req.user!.role === 'staff') {
+      const perms = await StaffPermission.findByPk(req.user!.id)
+      if (!perms?.viewNotes) throw forbidden('Notes are turned off for your account. Ask your admin.')
+    }
+    next()
+  }),
+)
+
 // Who the admin's notes can go to.
 const NOTE_ROLES: ('staff' | 'employee')[] = ['staff', 'employee']
 const AUDIENCES: Record<string, ('staff' | 'employee')[]> = { all: NOTE_ROLES, 'all-staff': ['staff'], 'all-employees': ['employee'] }

@@ -28,6 +28,7 @@ import { StaffProfile } from './StaffProfile'
 import { SalaryStructure } from './SalaryStructure'
 import { SalarySlip } from './SalarySlip'
 import { StaffNote } from './StaffNote'
+import { DropdownOption } from './DropdownOption'
 
 Firm.hasMany(User, { foreignKey: 'firmId' })
 User.belongsTo(Firm, { foreignKey: 'firmId' })
@@ -152,4 +153,5 @@ export {
   SalaryStructure,
   SalarySlip,
   StaffNote,
+  DropdownOption,
 }

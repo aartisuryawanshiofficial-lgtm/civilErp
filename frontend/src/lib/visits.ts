@@ -1,6 +1,7 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from './apiClient'
 
-export type VisitType = 'Site Visit' | 'Client Meeting' | 'Inspection'
+// Built-in types, or a custom one the firm added (custom dropdown options).
+export type VisitType = 'Site Visit' | 'Client Meeting' | 'Inspection' | (string & {})
 export type VisitStatus = 'Scheduled' | 'Completed' | 'Cancelled'
 
 export interface Visit {

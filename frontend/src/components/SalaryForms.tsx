@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import Modal from './Modal'
+import OptionSelect from './OptionSelect'
 import {
   currentMonth,
   formatMonth,
@@ -279,14 +280,7 @@ export function SlipFormModal({
             <input type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} className="input" />
           </Field>
           <Field label="Payment mode">
-            <select value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)} className="input">
-              <option value="">Not set</option>
-              {paymentModes.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
+            <OptionSelect listKey="paymentMode" options={paymentModes} value={paymentMode} onChange={setPaymentMode} emptyLabel="Not set" />
           </Field>
           <Field label="Remarks">
             <input value={remarks} onChange={(e) => setRemarks(e.target.value)} className="input" />

@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import DashboardShell from '../components/DashboardShell'
 import StatCard from '../components/StatCard'
-import NotesPanel from '../components/NotesPanel'
 import { useAuth } from '../context/AuthContext'
 import { useFirm } from '../context/FirmContext'
 import { getOfficeExpenseSummary, type OfficeExpenseSummary } from '../lib/officeExpenses'
@@ -55,8 +54,6 @@ export default function StaffDashboard() {
           </Link>
         )}
       </div>
-
-      <NotesPanel />
     </DashboardShell>
   )
 }

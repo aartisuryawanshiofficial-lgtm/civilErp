@@ -8,6 +8,7 @@ import { requireRole, resolveFirmId } from '../middleware/requireRole'
 import { requireFeature } from '../middleware/requireFeature'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, conflict, notFound } from '../utils/httpError'
+import { assertOption } from '../utils/dropdownOptions'
 
 // Mounted at /api/v1/vendors. Admin-only directory of building-material
 // vendors the firm works with — no login of their own, materials they
@@ -17,15 +18,13 @@ vendorsRouter.use(authenticate, requireRole('admin', 'super_admin'), requireFeat
 
 type MaterialInput = { materialName: string; quality?: string; price?: number; unit?: string; supplyType?: string }
 
-function assertValidMaterials(materials: MaterialInput[]) {
+// Quality / supply type: a built-in value or one of the firm's custom
+// dropdown options.
+async function assertValidMaterials(firmId: string, materials: MaterialInput[]) {
   for (const m of materials) {
     if (!m.materialName?.trim()) throw badRequest('Each material needs a name.')
-    if (m.quality && !VENDOR_MATERIAL_QUALITIES.includes(m.quality as (typeof VENDOR_MATERIAL_QUALITIES)[number])) {
-      throw badRequest(`quality must be one of: ${VENDOR_MATERIAL_QUALITIES.join(', ')}`)
-    }
-    if (m.supplyType && !VENDOR_MATERIAL_SUPPLY_TYPES.includes(m.supplyType as (typeof VENDOR_MATERIAL_SUPPLY_TYPES)[number])) {
-      throw badRequest(`supplyType must be one of: ${VENDOR_MATERIAL_SUPPLY_TYPES.join(', ')}`)
-    }
+    await assertOption(firmId, 'materialQuality', m.quality, VENDOR_MATERIAL_QUALITIES, 'quality')
+    await assertOption(firmId, 'materialSupplyType', m.supplyType, VENDOR_MATERIAL_SUPPLY_TYPES, 'supply type')
   }
 }
 
@@ -226,7 +225,7 @@ vendorsRouter.post(
     const firmId = resolveFirmId(req)
     const body = req.body as { name?: string; phone?: string; address?: string; materials?: MaterialInput[]; categories?: string[] }
     if (!body.name || !body.phone) throw badRequest('name and phone are required.')
-    if (body.materials?.length) assertValidMaterials(body.materials)
+    if (body.materials?.length) await assertValidMaterials(firmId, body.materials)
 
     const vendor = await sequelize.transaction(async (t) => {
       const created = await MaterialVendor.create(
@@ -238,10 +237,10 @@ vendorsRouter.post(
           body.materials.map((m) => ({
             vendorId: created.id,
             materialName: m.materialName,
-            quality: (m.quality || null) as VendorMaterial['quality'],
+            quality: (m.quality || null),
             price: m.price ?? null,
             unit: m.unit ?? null,
-            supplyType: (m.supplyType || null) as VendorMaterial['supplyType'],
+            supplyType: (m.supplyType || null),
           })),
           { transaction: t },
         )
@@ -312,7 +311,7 @@ vendorsRouter.patch(
     if (body.name !== undefined) patch.name = body.name
     if (body.phone !== undefined) patch.phone = body.phone
     if (body.address !== undefined) patch.address = body.address || null
-    if (body.materials?.length) assertValidMaterials(body.materials)
+    if (body.materials?.length) await assertValidMaterials(firmId, body.materials)
 
     await sequelize.transaction(async (t) => {
       await vendor.update(patch, { transaction: t })
@@ -324,10 +323,10 @@ vendorsRouter.patch(
             body.materials.map((m) => ({
               vendorId: vendor.id,
               materialName: m.materialName,
-              quality: (m.quality || null) as VendorMaterial['quality'],
+              quality: (m.quality || null),
               price: m.price ?? null,
               unit: m.unit ?? null,
-              supplyType: (m.supplyType || null) as VendorMaterial['supplyType'],
+              supplyType: (m.supplyType || null),
             })),
             { transaction: t },
           )
@@ -367,10 +366,10 @@ function materialRow(m: MaterialInput) {
   if (price !== null && (!Number.isFinite(price) || price < 0)) throw badRequest('price must be a number of 0 or more.')
   return {
     materialName: m.materialName.trim(),
-    quality: (m.quality || null) as VendorMaterial['quality'],
+    quality: (m.quality || null),
     price,
     unit: m.unit?.trim() || null,
-    supplyType: (m.supplyType || null) as VendorMaterial['supplyType'],
+    supplyType: (m.supplyType || null),
   }
 }
 
@@ -386,7 +385,7 @@ vendorsRouter.post(
   asyncHandler(async (req, res) => {
     const vendor = await findFirmVendor(req)
     const body = req.body as MaterialInput
-    assertValidMaterials([body])
+    await assertValidMaterials(vendor.firmId, [body])
     const material = await VendorMaterial.create({ vendorId: vendor.id, ...materialRow(body) })
     await ensureInCatalog(vendor.firmId, [material.materialName])
     res.status(201).json(material)
@@ -400,7 +399,7 @@ vendorsRouter.patch(
     const material = await VendorMaterial.findOne({ where: { id: req.params.materialId, vendorId: vendor.id } })
     if (!material) throw notFound('Material not found.')
     const body = { ...material.get({ plain: true }), ...(req.body as Partial<MaterialInput>) } as MaterialInput
-    assertValidMaterials([body])
+    await assertValidMaterials(vendor.firmId, [body])
     await material.update(materialRow(body))
     await ensureInCatalog(vendor.firmId, [material.materialName])
     res.json(material)

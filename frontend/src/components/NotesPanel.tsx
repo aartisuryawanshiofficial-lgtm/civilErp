@@ -77,7 +77,7 @@ export default function NotesPanel() {
             Disable for all
           </button>
           <Link to="/admin/permissions" className="ml-auto font-medium text-indigo-600 hover:underline">
-            Per staff member → Permission Matrix
+            View / send per staff member → Permission Matrix
           </Link>
           <Link to="/admin/employees" className="font-medium text-indigo-600 hover:underline">
             Per employee → Employees

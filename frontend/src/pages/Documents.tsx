@@ -8,6 +8,7 @@ import { useFirm } from '../context/FirmContext'
 import { listDocuments, deleteDocument, type DocumentCategory, type CustomerDocument } from '../lib/documents'
 import { listCustomers, type Customer } from '../lib/customers'
 import { useAsyncData } from '../lib/useAsyncData'
+import { useOptionList } from '../lib/dropdownOptions'
 
 const categories: (DocumentCategory | 'All')[] = [
   'All',
@@ -24,6 +25,8 @@ export default function Documents() {
   const { firm } = useFirm()
   const navigate = useNavigate()
   const [category, setCategory] = useState<DocumentCategory | 'All'>('All')
+  // The firm's custom document categories are filterable too.
+  const categoryOptions = useOptionList('documentCategory', categories)
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
   const canEdit = user?.role === 'admin'
@@ -49,7 +52,7 @@ export default function Documents() {
           Documents <span className="text-sm font-normal text-slate-400">({filtered.length})</span>
         </h2>
         <select value={category} onChange={(e) => setCategory(e.target.value as DocumentCategory | 'All')} className="input w-auto">
-          {categories.map((c) => (
+          {categoryOptions.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>

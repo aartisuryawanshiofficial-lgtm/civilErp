@@ -1,7 +1,10 @@
 import { DataTypes, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes } from 'sequelize'
 import { sequelize } from '../config/database'
 
-export type PaymentMode = 'Cash' | 'UPI' | 'Bank Transfer' | 'Cheque' | 'Card'
+// Built-in payment modes; a firm can add its own (custom dropdown options,
+// list 'paymentMode'), so the column is a plain string.
+export const PAYMENT_MODES = ['Cash', 'UPI', 'Bank Transfer', 'Cheque', 'Card'] as const
+export type PaymentMode = string
 
 export class Payment extends Model<InferAttributes<Payment>, InferCreationAttributes<Payment>> {
   declare id: CreationOptional<string>
@@ -32,7 +35,7 @@ Payment.init(
       },
     },
     date: { type: DataTypes.DATEONLY, allowNull: false },
-    mode: { type: DataTypes.ENUM('Cash', 'UPI', 'Bank Transfer', 'Cheque', 'Card'), allowNull: false },
+    mode: { type: DataTypes.STRING(50), allowNull: false },
     milestone: { type: DataTypes.STRING(100), allowNull: true },
     reference: { type: DataTypes.STRING(100), allowNull: true },
     remarks: { type: DataTypes.STRING(255), allowNull: true },

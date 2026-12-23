@@ -7,6 +7,7 @@ import { requireFeature } from '../middleware/requireFeature'
 import { requirePermission } from '../middleware/requirePermission'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, notFound } from '../utils/httpError'
+import { assertOption } from '../utils/dropdownOptions'
 
 function pad(n: number): string {
   return String(n).padStart(2, '0')
@@ -22,6 +23,8 @@ function monthStartStr(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`
 }
 
+// Built-in modes for office expenses; custom ones come from the shared
+// 'paymentMode' dropdown list.
 const PAYMENT_MODES = ['Cash', 'UPI']
 
 // Mounted at /api/v1/office-expenses — daily running costs for the office
@@ -94,16 +97,14 @@ officeExpensesRouter.post(
     if (!category || !amount || !paymentMode || !date) {
       throw badRequest('category, amount, paymentMode and date are required.')
     }
-    if (!PAYMENT_MODES.includes(paymentMode as string)) {
-      throw badRequest('paymentMode must be Cash or UPI.')
-    }
+    await assertOption(firmId, 'paymentMode', paymentMode as string, PAYMENT_MODES, 'payment mode')
 
     const expense = await OfficeExpense.create({
       firmId,
       category: (category as string).trim().slice(0, 100),
       description: description ? (description as string).trim().slice(0, 255) : null,
       amount: amount as number,
-      paymentMode: paymentMode as 'Cash' | 'UPI',
+      paymentMode: paymentMode as string,
       date: date as string,
       recordedBy: req.user!.id,
     })
@@ -119,9 +120,7 @@ officeExpensesRouter.patch(
     const expense = await OfficeExpense.findOne({ where: { id: req.params.id, firmId } })
     if (!expense) throw notFound('Office expense not found.')
     const { category, description, amount, paymentMode, date } = req.body as Partial<OfficeExpense>
-    if (paymentMode && !PAYMENT_MODES.includes(paymentMode)) {
-      throw badRequest('paymentMode must be Cash or UPI.')
-    }
+    await assertOption(firmId, 'paymentMode', paymentMode, PAYMENT_MODES, 'payment mode')
     await expense.update({ category, description, amount, paymentMode, date })
     res.json(expense)
   }),

@@ -1,6 +1,7 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from './apiClient'
 
-export type PaymentMode = 'Cash' | 'UPI' | 'Bank Transfer' | 'Cheque' | 'Card'
+// Built-in modes, or a custom one the firm added (custom dropdown options).
+export type PaymentMode = 'Cash' | 'UPI' | 'Bank Transfer' | 'Cheque' | 'Card' | (string & {})
 
 export interface Payment {
   id: string

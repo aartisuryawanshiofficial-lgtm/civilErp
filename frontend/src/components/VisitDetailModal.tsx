@@ -5,6 +5,7 @@ import SiteLocationCard from './SiteLocationCard'
 import VisitPhotosCard from './VisitPhotosCard'
 import type { Visit, VisitStatus, VisitType } from '../lib/visits'
 import type { Customer } from '../lib/customers'
+import OptionSelect from './OptionSelect'
 
 const visitTypes: VisitType[] = ['Site Visit', 'Client Meeting', 'Inspection']
 const visitStatuses: VisitStatus[] = ['Scheduled', 'Completed', 'Cancelled']
@@ -18,7 +19,8 @@ export interface VisitSubmitData {
   type: VisitType
   status: VisitStatus
   notes: string
-  payment: { amount: number; mode: 'Cash' | 'UPI' } | null
+  // 'Cash' / 'UPI' or a custom payment mode (shared 'paymentMode' list).
+  payment: { amount: number; mode: string } | null
 }
 
 interface VisitDetailModalProps {
@@ -37,7 +39,7 @@ export default function VisitDetailModal({ visit, customer, visitHistory, onClos
   const [status, setStatus] = useState<VisitStatus>(visit.status)
   const [notes, setNotes] = useState(visit.notes ?? '')
   const [payAmount, setPayAmount] = useState('')
-  const [payMode, setPayMode] = useState<'Cash' | 'UPI'>('Cash')
+  const [payMode, setPayMode] = useState<string>('Cash')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
@@ -102,11 +104,7 @@ export default function VisitDetailModal({ visit, customer, visitHistory, onClos
           </label>
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Type</span>
-            <select value={type} onChange={(e) => setType(e.target.value as VisitType)} className="input text-sm">
-              {visitTypes.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
+            <OptionSelect listKey="visitType" options={visitTypes} value={type} onChange={setType} className="input text-sm" />
           </label>
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Status</span>
@@ -150,13 +148,7 @@ export default function VisitDetailModal({ visit, customer, visitHistory, onClos
               placeholder="Amount"
               className="input w-28 text-sm"
             />
-            <select value={payMode} onChange={(e) => setPayMode(e.target.value as 'Cash' | 'UPI')} className="input w-auto text-sm">
-              {paymentModes.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
+            <OptionSelect listKey="paymentMode" options={paymentModes} value={payMode} onChange={setPayMode} className="input w-auto text-sm" />
           </div>
         </div>
 

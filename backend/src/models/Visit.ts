@@ -1,7 +1,10 @@
 import { DataTypes, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes } from 'sequelize'
 import { sequelize } from '../config/database'
 
-export type VisitType = 'Site Visit' | 'Client Meeting' | 'Inspection'
+// Built-in visit types; a firm can add its own (custom dropdown options,
+// list 'visitType'), so the column is a plain string.
+export const VISIT_TYPES = ['Site Visit', 'Client Meeting', 'Inspection'] as const
+export type VisitType = string
 export type VisitStatus = 'Scheduled' | 'Completed' | 'Cancelled'
 
 export class Visit extends Model<InferAttributes<Visit>, InferCreationAttributes<Visit>> {
@@ -22,7 +25,7 @@ Visit.init(
     firmId: { type: DataTypes.UUID, allowNull: false, field: 'firm_id' },
     customerId: { type: DataTypes.UUID, allowNull: false, field: 'customer_id' },
     date: { type: DataTypes.DATEONLY, allowNull: false },
-    type: { type: DataTypes.ENUM('Site Visit', 'Client Meeting', 'Inspection'), allowNull: false },
+    type: { type: DataTypes.STRING(50), allowNull: false },
     assignedToUserId: { type: DataTypes.UUID, allowNull: true, field: 'assigned_to_user_id' },
     status: { type: DataTypes.ENUM('Scheduled', 'Completed', 'Cancelled'), allowNull: false, defaultValue: 'Scheduled' },
     notes: { type: DataTypes.STRING(500), allowNull: true },

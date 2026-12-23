@@ -1,6 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import Modal from './Modal'
 import { employeeStatuses, employmentTypes, type Employee, type PersonInput, type PersonKind, type StaffProfile } from '../lib/staffDetails'
+import OptionSelect from './OptionSelect'
+import type { DropdownListKey } from '../lib/dropdownOptions'
 
 interface EmployeeFormModalProps {
   kind: PersonKind
@@ -57,8 +59,13 @@ export default function EmployeeFormModal({ kind, initial, onClose, onSave }: Em
       <input type={props.type ?? 'text'} value={profile[key]} onChange={(e) => set(key)(e.target.value)} placeholder={props.placeholder} className="input" />
     </Field>
   )
-  const select = (key: keyof StaffProfile, label: string, options: readonly string[], empty = 'Select…') => (
+  // With a listKey the dropdown also offers the firm's custom options and
+  // "+ Add new option…" (see OptionSelect). Status stays a fixed list.
+  const select = (key: keyof StaffProfile, label: string, options: readonly string[], listKey?: DropdownListKey, empty = 'Select…') => (
     <Field label={label}>
+      {listKey ? (
+        <OptionSelect listKey={listKey} options={options} value={profile[key]} onChange={set(key)} emptyLabel={empty} ariaLabel={label} />
+      ) : (
       <select value={profile[key]} onChange={(e) => set(key)(e.target.value)} className="input">
         {key !== 'status' && <option value="">{empty}</option>}
         {options.map((o) => (
@@ -67,6 +74,7 @@ export default function EmployeeFormModal({ kind, initial, onClose, onSave }: Em
           </option>
         ))}
       </select>
+      )}
     </Field>
   )
 
@@ -99,14 +107,14 @@ export default function EmployeeFormModal({ kind, initial, onClose, onSave }: Em
           {field('employeeCode', 'Employee code', { placeholder: 'e.g. EMP001' })}
           {field('designation', 'Designation', { placeholder: 'e.g. Site Engineer' })}
           {field('department', 'Department', { placeholder: 'e.g. Projects' })}
-          {select('employmentType', 'Employment type', employmentTypes)}
+          {select('employmentType', 'Employment type', employmentTypes, 'employmentType')}
           {field('dateOfJoining', 'Date of joining', { type: 'date' })}
         </Section>
 
         <Section title="Personal details">
           {field('dateOfBirth', 'Date of birth', { type: 'date' })}
-          {select('gender', 'Gender', ['Male', 'Female', 'Other'])}
-          {select('bloodGroup', 'Blood group', ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])}
+          {select('gender', 'Gender', ['Male', 'Female', 'Other'], 'gender')}
+          {select('bloodGroup', 'Blood group', ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], 'bloodGroup')}
         </Section>
 
         <Section title="Contact details">

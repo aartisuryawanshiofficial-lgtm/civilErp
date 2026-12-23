@@ -7,6 +7,8 @@ import { requireFeature } from '../middleware/requireFeature'
 import { upload, uploadedFileUrl } from '../middleware/upload'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, notFound } from '../utils/httpError'
+import { assertOption } from '../utils/dropdownOptions'
+import { DOCUMENT_CATEGORIES } from '../models/Document'
 
 // Mounted at /api/v1/customers/:customerId/documents
 export const customerDocumentsRouter = Router({ mergeParams: true })
@@ -42,6 +44,7 @@ customerDocumentsRouter.post(
 
     const { category, title, uploadedBy, expiryDate, fileUrl: externalUrl } = req.body as Record<string, string>
     if (!category || !title || !uploadedBy) throw badRequest('category, title and uploadedBy are required.')
+    await assertOption(firmId, 'documentCategory', category, DOCUMENT_CATEGORIES, 'document category')
 
     const fileUrl = req.file ? uploadedFileUrl(req, firmId, req.file.filename) : (externalUrl ?? null)
 
@@ -82,6 +85,7 @@ documentsRouter.patch(
     const doc = await CustomerDocument.findOne({ where: { id: req.params.id, firmId } })
     if (!doc) throw notFound('Document not found.')
     const { title, category, expiryDate, version } = req.body as Partial<CustomerDocument>
+    await assertOption(firmId, 'documentCategory', category, DOCUMENT_CATEGORIES, 'document category')
     await doc.update({ title, category, expiryDate, version })
     res.json(doc)
   }),

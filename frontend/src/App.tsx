@@ -29,6 +29,8 @@ import VastuShastra from './pages/VastuShastra'
 import WebsiteContent from './pages/WebsiteContent'
 import StaffDetails from './pages/StaffDetails'
 import Employees from './pages/Employees'
+import Notes from './pages/Notes'
+import DropdownOptions from './pages/DropdownOptions'
 import Salary from './pages/Salary'
 import MySalary from './pages/MySalary'
 import ProtectedRoute from './routes/ProtectedRoute'
@@ -83,6 +85,8 @@ function App() {
                 <Route path="/admin/reports" element={<ProtectedRoute allow={['admin']}><Reports /></ProtectedRoute>} />
                 <Route path="/admin/staff-details" element={<ProtectedRoute allow={['admin']}><StaffDetails /></ProtectedRoute>} />
                 <Route path="/admin/employees" element={<ProtectedRoute allow={['admin']} featureKey="staffSalary"><Employees /></ProtectedRoute>} />
+                <Route path="/admin/notes" element={<ProtectedRoute allow={['admin']}><Notes /></ProtectedRoute>} />
+                <Route path="/admin/dropdown-options" element={<ProtectedRoute allow={['admin']}><DropdownOptions /></ProtectedRoute>} />
                 <Route path="/admin/salary" element={<ProtectedRoute allow={['admin']} featureKey="staffSalary"><Salary /></ProtectedRoute>} />
 
                 {/* Shared (role-aware inside the page) */}
@@ -98,6 +102,7 @@ function App() {
                 <Route path="/staff/office-expenses" element={<ProtectedRoute allow={['admin', 'staff']} featureKey="officeExpenses" staffPermissionKey="manageOfficeExpenses"><OfficeExpenses /></ProtectedRoute>} />
                 <Route path="/employee" element={<ProtectedRoute allow={['employee']} featureKey="staffSalary"><MySalary /></ProtectedRoute>} />
                 <Route path="/staff/my-salary" element={<ProtectedRoute allow={['staff']} featureKey="staffSalary"><MySalary /></ProtectedRoute>} />
+                <Route path="/staff/notes" element={<ProtectedRoute allow={['staff']} staffPermissionKey="viewNotes"><Notes /></ProtectedRoute>} />
               </>
             )}
 

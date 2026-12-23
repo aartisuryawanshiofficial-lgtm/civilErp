@@ -1,10 +1,11 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from './apiClient'
 
 export const vendorMaterialQualities = ['Very Poor', 'Poor', 'OK', 'Good', 'Very Good'] as const
-export type VendorMaterialQuality = (typeof vendorMaterialQualities)[number]
+// Built-in qualities, or a custom one the firm added (custom dropdown options).
+export type VendorMaterialQuality = (typeof vendorMaterialQualities)[number] | (string & {})
 
 export const vendorMaterialSupplyTypes = ['Home Delivery', 'Pickup', 'Both'] as const
-export type VendorMaterialSupplyType = (typeof vendorMaterialSupplyTypes)[number]
+export type VendorMaterialSupplyType = (typeof vendorMaterialSupplyTypes)[number] | (string & {})
 
 export interface VendorMaterial {
   id: string

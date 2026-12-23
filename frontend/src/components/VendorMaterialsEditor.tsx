@@ -3,6 +3,7 @@ import { suggestedVendorUnits } from '../data/vendorMaterials'
 import SearchableSelect from './SearchableSelect'
 import MaterialNameSelect from './MaterialNameSelect'
 import { useAsyncData } from '../lib/useAsyncData'
+import OptionSelect from './OptionSelect'
 
 interface VendorMaterialsEditorProps {
   materials: MaterialInput[]
@@ -53,18 +54,16 @@ export default function VendorMaterialsEditor({ materials, onChange }: VendorMat
               placeholder="Search or add a material…"
               className="min-w-[160px] flex-1"
             />
-            <select
-              value={material.quality ?? ''}
-              onChange={(e) => updateMaterial(i, { quality: e.target.value as MaterialInput['quality'] })}
-              className="input w-32 text-sm"
-            >
-              <option value="">Quality…</option>
-              {vendorMaterialQualities.map((q) => (
-                <option key={q} value={q}>
-                  {q}
-                </option>
-              ))}
-            </select>
+            <div className="w-32">
+              <OptionSelect
+                listKey="materialQuality"
+                options={vendorMaterialQualities}
+                value={material.quality ?? ''}
+                onChange={(quality) => updateMaterial(i, { quality })}
+                emptyLabel="Quality…"
+                className="input w-full text-sm"
+              />
+            </div>
             <input
               type="number"
               min="0"
@@ -81,18 +80,16 @@ export default function VendorMaterialsEditor({ materials, onChange }: VendorMat
               placeholder="Unit"
               className="w-28"
             />
-            <select
-              value={material.supplyType ?? ''}
-              onChange={(e) => updateMaterial(i, { supplyType: e.target.value as MaterialInput['supplyType'] })}
-              className="input w-36 text-sm"
-            >
-              <option value="">Supply type…</option>
-              {vendorMaterialSupplyTypes.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
+            <div className="w-36">
+              <OptionSelect
+                listKey="materialSupplyType"
+                options={vendorMaterialSupplyTypes}
+                value={material.supplyType ?? ''}
+                onChange={(supplyType) => updateMaterial(i, { supplyType })}
+                emptyLabel="Supply type…"
+                className="input w-full text-sm"
+              />
+            </div>
             <button type="button" onClick={() => removeMaterial(i)} className="shrink-0 text-slate-400 hover:text-red-500" aria-label="Remove material">
               ✕
             </button>

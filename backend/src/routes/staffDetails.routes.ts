@@ -9,6 +9,7 @@ import { requireRole, resolveFirmId } from '../middleware/requireRole'
 import { requireFeature } from '../middleware/requireFeature'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, conflict, notFound } from '../utils/httpError'
+import { assertOption } from '../utils/dropdownOptions'
 
 // Two separate admin-only directories built from the same code:
 // - /api/v1/staff-details: the firm's STAFF logins (people who work in the
@@ -28,7 +29,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
 // Picks and validates the profile fields present in the body; empty strings
 // become null so a cleared field is actually cleared.
-function profilePatch(body: ProfileBody): Record<string, string | null> {
+async function profilePatch(firmId: string, body: ProfileBody): Promise<Record<string, string | null>> {
   const patch: Record<string, string | null> = {}
   for (const field of STAFF_PROFILE_FIELDS) {
     if (!(field in body)) continue
@@ -40,9 +41,8 @@ function profilePatch(body: ProfileBody): Record<string, string | null> {
   if (patch.status && !EMPLOYEE_STATUSES.includes(patch.status as (typeof EMPLOYEE_STATUSES)[number])) {
     throw badRequest(`status must be one of: ${EMPLOYEE_STATUSES.join(', ')}`)
   }
-  if (patch.employmentType && !EMPLOYMENT_TYPES.includes(patch.employmentType as (typeof EMPLOYMENT_TYPES)[number])) {
-    throw badRequest(`employmentType must be one of: ${EMPLOYMENT_TYPES.join(', ')}`)
-  }
+  // Built-in employment types, or one of the firm's custom dropdown options.
+  await assertOption(firmId, 'employmentType', patch.employmentType, EMPLOYMENT_TYPES, 'employment type')
   for (const field of ['dateOfJoining', 'dateOfBirth'] as const) {
     if (patch[field] && !DATE_RE.test(patch[field]!)) throw badRequest(`${field} must be a date (YYYY-MM-DD).`)
   }
@@ -136,7 +136,7 @@ export function makePeopleRouter(role: PersonRole) {
       const username = body.username?.trim()
       if (!name || !username || !body.password) throw badRequest('Name, login username and password are required.')
       if (body.password.length < 6) throw badRequest('Password must be at least 6 characters.')
-      const patch = profilePatch(body)
+      const patch = await profilePatch(firmId, body)
 
       if (await User.findOne({ where: { username } })) throw conflict('A user with this username already exists.')
       const passwordHash = await bcrypt.hash(body.password, 10)
@@ -162,7 +162,7 @@ export function makePeopleRouter(role: PersonRole) {
       const firmId = resolveFirmId(req)
       const user = await findPerson(req, firmId)
       const body = req.body as ProfileBody & { name?: string; username?: string; password?: string; sendNotes?: unknown }
-      const patch = profilePatch(body)
+      const patch = await profilePatch(firmId, body)
 
       const userPatch: Partial<{ name: string; username: string; passwordHash: string }> = {}
       if (body.name?.trim()) userPatch.name = body.name.trim()

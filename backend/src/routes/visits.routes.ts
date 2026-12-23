@@ -6,6 +6,8 @@ import { requireFeature } from '../middleware/requireFeature'
 import { upload, uploadedFileUrl } from '../middleware/upload'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, notFound } from '../utils/httpError'
+import { assertOption } from '../utils/dropdownOptions'
+import { VISIT_TYPES } from '../models/Visit'
 
 async function assertCustomerInFirm(customerId: string, firmId: string) {
   const customer = await Customer.findOne({ where: { id: customerId, firmId } })
@@ -50,6 +52,7 @@ visitsRouter.post(
     const { customerId, date, type, assignedToUserId, status, notes } = req.body as Record<string, string>
     if (!customerId || !date || !type) throw badRequest('customerId, date and type are required.')
     await assertCustomerInFirm(customerId, firmId)
+    await assertOption(firmId, 'visitType', type, VISIT_TYPES, 'visit type')
 
     const visit = await Visit.create({
       firmId,
@@ -71,6 +74,7 @@ visitsRouter.patch(
     const visit = await Visit.findOne({ where: { id: req.params.id, firmId } })
     if (!visit) throw notFound('Visit not found.')
     const { date, type, assignedToUserId, status, notes } = req.body as Partial<Visit>
+    await assertOption(firmId, 'visitType', type, VISIT_TYPES, 'visit type')
     await visit.update({ date, type, assignedToUserId, status, notes })
     res.json(visit)
   }),
