@@ -70,10 +70,9 @@ export default function PromptLibrary() {
     return true
   })
 
-  async function handleSaveToGallery(data: { title: string; file?: File; tags: DesignTags; isPublic: boolean }) {
+  async function handleSaveToGallery(data: { title: string; file?: File; tags: DesignTags; isPublic: boolean; onProgress?: (pct: number) => void }) {
     if (!firm) throw new Error('Your firm details are still loading. Please try again in a moment.')
     await createGalleryItem({ firmId: firm.id, ...data, prompt })
-    setShowSaveToGallery(false)
   }
 
   async function handleSavePrompt(title: string) {
@@ -352,6 +351,7 @@ export default function PromptLibrary() {
         <GalleryUploadModal
           onClose={() => setShowSaveToGallery(false)}
           onSave={handleSaveToGallery}
+          onComplete={() => setShowSaveToGallery(false)}
           initialTags={{ workType, bhk, plotType, plotSize, structureType, usageType }}
         />
       )}

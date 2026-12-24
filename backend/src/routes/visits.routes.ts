@@ -74,7 +74,7 @@ visitsRouter.patch(
     const visit = await Visit.findOne({ where: { id: req.params.id, firmId } })
     if (!visit) throw notFound('Visit not found.')
     const { date, type, assignedToUserId, status, notes } = req.body as Partial<Visit>
-    await assertOption(firmId, 'visitType', type, VISIT_TYPES, 'visit type')
+    await assertOption(firmId, 'visitType', type, VISIT_TYPES, 'visit type', visit.type)
     await visit.update({ date, type, assignedToUserId, status, notes })
     res.json(visit)
   }),

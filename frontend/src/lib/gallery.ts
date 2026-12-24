@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPatch, apiPost } from './apiClient'
+import { apiDelete, apiGet, xhrUpload } from './apiClient'
 import type { DesignTags } from '../data/designTags'
 
 export interface GalleryItem {
@@ -93,6 +93,7 @@ export interface CreateGalleryItemInput {
   prompt?: string
   file?: File
   imageUrl?: string // fallback when no real file is attached
+  onProgress?: (pct: number) => void
 }
 
 export async function createGalleryItem(data: CreateGalleryItemInput): Promise<GalleryItem> {
@@ -104,7 +105,7 @@ export async function createGalleryItem(data: CreateGalleryItemInput): Promise<G
   if (data.prompt) form.set('prompt', data.prompt)
   if (data.file) form.set('image', data.file)
   else if (data.imageUrl) form.set('imageUrl', data.imageUrl)
-  const item = await apiPost<ApiGalleryItem>('/gallery', form)
+  const item = await xhrUpload<ApiGalleryItem>('/gallery', form, { method: 'POST', onProgress: data.onProgress })
   return fromApi(item)
 }
 
@@ -113,6 +114,7 @@ export interface UpdateGalleryItemInput {
   tags?: DesignTags
   isPublic?: boolean
   file?: File
+  onProgress?: (pct: number) => void
 }
 
 export async function updateGalleryItem(id: string, data: UpdateGalleryItemInput): Promise<GalleryItem> {
@@ -121,7 +123,7 @@ export async function updateGalleryItem(id: string, data: UpdateGalleryItemInput
   if (data.isPublic !== undefined) form.set('isPublic', String(data.isPublic))
   if (data.tags) tagsToForm(form, data.tags)
   if (data.file) form.set('image', data.file)
-  const item = await apiPatch<ApiGalleryItem>(`/gallery/${id}`, form)
+  const item = await xhrUpload<ApiGalleryItem>(`/gallery/${id}`, form, { method: 'PATCH', onProgress: data.onProgress })
   return fromApi(item)
 }
 

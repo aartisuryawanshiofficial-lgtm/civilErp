@@ -85,7 +85,7 @@ documentsRouter.patch(
     const doc = await CustomerDocument.findOne({ where: { id: req.params.id, firmId } })
     if (!doc) throw notFound('Document not found.')
     const { title, category, expiryDate, version } = req.body as Partial<CustomerDocument>
-    await assertOption(firmId, 'documentCategory', category, DOCUMENT_CATEGORIES, 'document category')
+    await assertOption(firmId, 'documentCategory', category, DOCUMENT_CATEGORIES, 'document category', doc.category)
     await doc.update({ title, category, expiryDate, version })
     res.json(doc)
   }),

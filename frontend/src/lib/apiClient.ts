@@ -2,7 +2,7 @@
 // that knows the API base URL and the JWT. Replaces the old localStorage
 // "temporary stand-in for a real API" comment that used to live in storage.ts.
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3001/api/v1'
+export const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3001/api/v1'
 const TOKEN_KEY = 'civil_erp_token'
 
 // The public Portfolio site's own credential — a per-firm secret issued by
@@ -91,4 +91,47 @@ export async function apiFetchBlob(path: string): Promise<Blob> {
 
 export function apiDelete<T = void>(path: string): Promise<T> {
   return request<T>(path, { method: 'DELETE' })
+}
+
+// Like request(), but over XMLHttpRequest instead of fetch so the caller can
+// watch upload progress (fetch has no portable upload-progress event) — used
+// for image/file uploads that show a progress bar.
+export function xhrUpload<T>(
+  path: string,
+  form: FormData,
+  options: { method?: 'POST' | 'PATCH'; onProgress?: (pct: number) => void } = {},
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const token = getAuthToken()
+    const xhr = new XMLHttpRequest()
+    xhr.open(options.method ?? 'POST', `${API_BASE}${path}`)
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
+    if (SITE_KEY && path.startsWith('/public/site')) xhr.setRequestHeader('X-Site-Key', SITE_KEY)
+
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) options.onProgress?.(Math.round((e.loaded / e.total) * 100))
+    }
+
+    xhr.onload = () => {
+      let data: unknown = null
+      try {
+        data = xhr.responseText ? JSON.parse(xhr.responseText) : null
+      } catch {
+        // Non-JSON body (e.g. a proxy error page) — fall through to the
+        // generic status-based message below.
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(data as T)
+        return
+      }
+      if (xhr.status === 401 && token) {
+        reject(new Error('Your login session has expired. Please log out and log in again, then retry.'))
+        return
+      }
+      const apiError = data && typeof data === 'object' && 'error' in data ? (data as { error?: string }).error : undefined
+      reject(new Error(apiError || `Upload failed (${xhr.status})`))
+    }
+    xhr.onerror = () => reject(new Error('Network error during upload. Please check your connection and try again.'))
+    xhr.send(form)
+  })
 }

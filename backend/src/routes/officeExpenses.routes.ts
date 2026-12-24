@@ -120,7 +120,7 @@ officeExpensesRouter.patch(
     const expense = await OfficeExpense.findOne({ where: { id: req.params.id, firmId } })
     if (!expense) throw notFound('Office expense not found.')
     const { category, description, amount, paymentMode, date } = req.body as Partial<OfficeExpense>
-    await assertOption(firmId, 'paymentMode', paymentMode, PAYMENT_MODES, 'payment mode')
+    await assertOption(firmId, 'paymentMode', paymentMode, PAYMENT_MODES, 'payment mode', expense.paymentMode)
     await expense.update({ category, description, amount, paymentMode, date })
     res.json(expense)
   }),

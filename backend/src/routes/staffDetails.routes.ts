@@ -28,8 +28,14 @@ type ProfileBody = Partial<Record<(typeof STAFF_PROFILE_FIELDS)[number], string 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
 // Picks and validates the profile fields present in the body; empty strings
-// become null so a cleared field is actually cleared.
-async function profilePatch(firmId: string, body: ProfileBody): Promise<Record<string, string | null>> {
+// become null so a cleared field is actually cleared. previousEmploymentType
+// is the profile's current value when editing one, so resaving it unchanged
+// keeps working even if its custom dropdown option was since deleted.
+async function profilePatch(
+  firmId: string,
+  body: ProfileBody,
+  previousEmploymentType?: string | null,
+): Promise<Record<string, string | null>> {
   const patch: Record<string, string | null> = {}
   for (const field of STAFF_PROFILE_FIELDS) {
     if (!(field in body)) continue
@@ -42,7 +48,7 @@ async function profilePatch(firmId: string, body: ProfileBody): Promise<Record<s
     throw badRequest(`status must be one of: ${EMPLOYEE_STATUSES.join(', ')}`)
   }
   // Built-in employment types, or one of the firm's custom dropdown options.
-  await assertOption(firmId, 'employmentType', patch.employmentType, EMPLOYMENT_TYPES, 'employment type')
+  await assertOption(firmId, 'employmentType', patch.employmentType, EMPLOYMENT_TYPES, 'employment type', previousEmploymentType)
   for (const field of ['dateOfJoining', 'dateOfBirth'] as const) {
     if (patch[field] && !DATE_RE.test(patch[field]!)) throw badRequest(`${field} must be a date (YYYY-MM-DD).`)
   }
@@ -162,7 +168,8 @@ export function makePeopleRouter(role: PersonRole) {
       const firmId = resolveFirmId(req)
       const user = await findPerson(req, firmId)
       const body = req.body as ProfileBody & { name?: string; username?: string; password?: string; sendNotes?: unknown }
-      const patch = await profilePatch(firmId, body)
+      const existingProfile = await StaffProfile.findByPk(user.id)
+      const patch = await profilePatch(firmId, body, existingProfile?.employmentType)
 
       const userPatch: Partial<{ name: string; username: string; passwordHash: string }> = {}
       if (body.name?.trim()) userPatch.name = body.name.trim()
@@ -178,7 +185,7 @@ export function makePeopleRouter(role: PersonRole) {
 
       await sequelize.transaction(async (t) => {
         if (Object.keys(userPatch).length) await user.update(userPatch, { transaction: t })
-        const existing = await StaffProfile.findByPk(user.id, { transaction: t })
+        const existing = existingProfile ?? (await StaffProfile.findByPk(user.id, { transaction: t }))
         if (existing) await existing.update(patch, { transaction: t })
         else await StaffProfile.create({ userId: user.id, firmId, ...patch } as StaffProfile, { transaction: t })
         if (role === 'employee' && typeof body.sendNotes === 'boolean') {

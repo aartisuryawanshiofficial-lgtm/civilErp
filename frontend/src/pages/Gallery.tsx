@@ -68,18 +68,14 @@ export default function Gallery() {
     return true
   })
 
-  async function handleUpload(data: { title: string; file?: File; tags: DesignTags; isPublic: boolean }) {
+  async function handleUpload(data: { title: string; file?: File; tags: DesignTags; isPublic: boolean; onProgress?: (pct: number) => void }) {
     if (!firm) throw new Error('Your firm details are still loading. Please try again in a moment.')
     await createGalleryItem({ firmId: firm.id, ...data })
-    setShowUpload(false)
-    reload()
   }
 
-  async function handleEditSave(data: { title: string; file?: File; tags: DesignTags; isPublic: boolean }) {
+  async function handleEditSave(data: { title: string; file?: File; tags: DesignTags; isPublic: boolean; onProgress?: (pct: number) => void }) {
     if (!editingItem) return
     await updateGalleryItem(editingItem.id, data)
-    setEditingItem(null)
-    reload()
   }
 
   return (
@@ -160,11 +156,24 @@ export default function Gallery() {
         )}
       </div>
 
-      {showUpload && <GalleryUploadModal onClose={() => setShowUpload(false)} onSave={handleUpload} />}
+      {showUpload && (
+        <GalleryUploadModal
+          onClose={() => setShowUpload(false)}
+          onSave={handleUpload}
+          onComplete={() => {
+            setShowUpload(false)
+            reload()
+          }}
+        />
+      )}
       {editingItem && (
         <GalleryUploadModal
           onClose={() => setEditingItem(null)}
           onSave={handleEditSave}
+          onComplete={() => {
+            setEditingItem(null)
+            reload()
+          }}
           initial={{ title: editingItem.title, imageUrl: editingItem.imageUrl, tags: editingItem.tags, isPublic: editingItem.isPublic }}
         />
       )}

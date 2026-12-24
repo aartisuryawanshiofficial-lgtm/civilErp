@@ -33,14 +33,23 @@ export async function customOptions(firmId: string, listKey: string): Promise<st
 
 // For fields that only accepted a fixed list before: the value must be one of
 // the built-in options or one of the firm's custom options for that list.
+//
+// previousValue is what the record already has for this field, when editing
+// one. Deleting a custom option does not touch the records that already use
+// it (see the DELETE route), so re-saving a record without changing this
+// field must keep working even though that value is no longer a registered
+// option — otherwise every unrelated edit (amount, date, title, ...) to a
+// record holding a since-removed option would fail with "not an option".
 export async function assertOption(
   firmId: string,
   listKey: string,
   value: string | null | undefined,
   builtins: readonly string[],
   label: string,
+  previousValue?: string | null,
 ): Promise<void> {
   if (value === null || value === undefined || value === '') return
+  if (value === previousValue) return
   if (builtins.includes(value)) return
   if ((await customOptions(firmId, listKey)).includes(value)) return
   throw badRequest(`"${value}" is not a ${label} option. Add it to the dropdown first.`)

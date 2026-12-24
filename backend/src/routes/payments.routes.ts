@@ -106,7 +106,7 @@ paymentsRouter.patch(
     const payment = await Payment.findOne({ where: { id: req.params.id, firmId } })
     if (!payment) throw notFound('Payment not found.')
     const { amount, date, mode, milestone, reference, remarks } = req.body as Partial<Payment>
-    await assertOption(firmId, 'paymentMode', mode, PAYMENT_MODES, 'payment mode')
+    await assertOption(firmId, 'paymentMode', mode, PAYMENT_MODES, 'payment mode', payment.mode)
     await payment.update({ amount, date, mode, milestone, reference, remarks })
     res.json(payment)
   }),

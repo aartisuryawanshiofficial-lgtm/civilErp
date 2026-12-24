@@ -19,12 +19,21 @@ vendorsRouter.use(authenticate, requireRole('admin', 'super_admin'), requireFeat
 type MaterialInput = { materialName: string; quality?: string; price?: number; unit?: string; supplyType?: string }
 
 // Quality / supply type: a built-in value or one of the firm's custom
-// dropdown options.
-async function assertValidMaterials(firmId: string, materials: MaterialInput[]) {
-  for (const m of materials) {
+// dropdown options. `previous`, when given, lines up with `materials` by
+// index — each entry's already-stored quality/supplyType, so resaving a
+// material without changing those fields keeps working even if their custom
+// option was since deleted (see utils/dropdownOptions.ts's assertOption).
+async function assertValidMaterials(
+  firmId: string,
+  materials: MaterialInput[],
+  previous: ({ quality: string | null; supplyType: string | null } | undefined)[] = [],
+) {
+  for (let i = 0; i < materials.length; i++) {
+    const m = materials[i]
     if (!m.materialName?.trim()) throw badRequest('Each material needs a name.')
-    await assertOption(firmId, 'materialQuality', m.quality, VENDOR_MATERIAL_QUALITIES, 'quality')
-    await assertOption(firmId, 'materialSupplyType', m.supplyType, VENDOR_MATERIAL_SUPPLY_TYPES, 'supply type')
+    const prev = previous[i]
+    await assertOption(firmId, 'materialQuality', m.quality, VENDOR_MATERIAL_QUALITIES, 'quality', prev?.quality)
+    await assertOption(firmId, 'materialSupplyType', m.supplyType, VENDOR_MATERIAL_SUPPLY_TYPES, 'supply type', prev?.supplyType)
   }
 }
 
@@ -311,7 +320,18 @@ vendorsRouter.patch(
     if (body.name !== undefined) patch.name = body.name
     if (body.phone !== undefined) patch.phone = body.phone
     if (body.address !== undefined) patch.address = body.address || null
-    if (body.materials?.length) await assertValidMaterials(firmId, body.materials)
+    if (body.materials?.length) {
+      // This form resubmits every material on every save (even ones left
+      // unchanged), matched back to what's already stored by name — there's
+      // no material id round-tripped through this bulk-replace shape.
+      const existing = await VendorMaterial.findAll({ where: { vendorId: vendor.id } })
+      const byName = new Map(existing.map((em) => [em.materialName, { quality: em.quality, supplyType: em.supplyType }]))
+      await assertValidMaterials(
+        firmId,
+        body.materials,
+        body.materials.map((m) => byName.get(m.materialName.trim())),
+      )
+    }
 
     await sequelize.transaction(async (t) => {
       await vendor.update(patch, { transaction: t })
@@ -399,7 +419,7 @@ vendorsRouter.patch(
     const material = await VendorMaterial.findOne({ where: { id: req.params.materialId, vendorId: vendor.id } })
     if (!material) throw notFound('Material not found.')
     const body = { ...material.get({ plain: true }), ...(req.body as Partial<MaterialInput>) } as MaterialInput
-    await assertValidMaterials(vendor.firmId, [body])
+    await assertValidMaterials(vendor.firmId, [body], [{ quality: material.quality, supplyType: material.supplyType }])
     await material.update(materialRow(body))
     await ensureInCatalog(vendor.firmId, [material.materialName])
     res.json(material)
