@@ -64,7 +64,7 @@ export default function CustomerFormModal({ initial, onClose, onSave }: Customer
   return (
     <Modal title={initial ? 'Edit Customer' : 'Add Customer'} onClose={onClose} wide>
       <form onSubmit={handleSubmit} className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Customer / Firm name">
             <input value={name} onChange={(e) => setName(e.target.value)} className="input" />
           </Field>
@@ -72,7 +72,7 @@ export default function CustomerFormModal({ initial, onClose, onSave }: Customer
             <input value={phone} onChange={(e) => setPhone(e.target.value)} className="input" />
           </Field>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Email">
             <input value={email} onChange={(e) => setEmail(e.target.value)} className="input" />
           </Field>
@@ -80,7 +80,7 @@ export default function CustomerFormModal({ initial, onClose, onSave }: Customer
             <input value={area} onChange={(e) => setArea(e.target.value)} className="input" />
           </Field>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Plot address">
             <input value={plotAddress} onChange={(e) => setPlotAddress(e.target.value)} className="input" />
           </Field>
@@ -133,7 +133,7 @@ export default function CustomerFormModal({ initial, onClose, onSave }: Customer
           </Field>
         )}
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Status">
             <select value={status} onChange={(e) => setStatus(e.target.value as CustomerStatus)} className="input">
               {statusOptions.map((s) => (
@@ -153,7 +153,7 @@ export default function CustomerFormModal({ initial, onClose, onSave }: Customer
           </Field>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Start date">
             <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="input" />
           </Field>

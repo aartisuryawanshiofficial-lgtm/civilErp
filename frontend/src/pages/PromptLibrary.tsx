@@ -157,7 +157,7 @@ export default function PromptLibrary() {
             ))}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Select label="BHK" value={bhk} onChange={setBhk} options={[...bhkOptions]} />
             <Select label="Plot type" value={plotType} onChange={setPlotType} options={[...plotTypeOptions]} />
             <label className="block">

@@ -197,7 +197,7 @@ export default function CustomerDetail() {
       </div>
 
       {tab === 'overview' && (
-        <div className="mt-4 grid grid-cols-2 gap-4">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <InfoRow label="Plot address" value={customer.plotAddress} />
           <InfoRow label="Plot size" value={customer.plotSize} />
           <InfoRow label="Work basis" value={customer.workBasis.join(', ') || '—'} />

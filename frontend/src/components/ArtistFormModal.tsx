@@ -55,7 +55,7 @@ export default function ArtistFormModal({ initial, expertiseOptions, areaOptions
           <input value={address} onChange={(e) => setAddress(e.target.value)} className="input" />
         </label>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Experience (years)</span>
             <input

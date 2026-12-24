@@ -169,7 +169,7 @@ export default function FirmSettings() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="phone" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
               Phone
@@ -244,7 +244,7 @@ export default function FirmSettings() {
           can reset it from Super Admin → Firms.
         </p>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="newPassword" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
               New password

@@ -250,7 +250,7 @@ export default function Vendors() {
             <p className="text-sm text-slate-400">Loading…</p>
           ) : (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                 <div>
                   <p className="text-xs text-slate-400">Mobile</p>
                   <p className="font-medium text-slate-900 dark:text-white">{detail.phone}</p>

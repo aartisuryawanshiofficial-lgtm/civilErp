@@ -62,7 +62,7 @@ export default function AgreementPrintModal({ customer, onClose }: AgreementPrin
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 border-b border-dashed border-slate-300 py-3 text-sm dark:border-slate-700">
+          <div className="grid grid-cols-1 gap-3 border-b border-dashed border-slate-300 py-3 text-sm dark:border-slate-700 sm:grid-cols-2 print:grid-cols-2">
             <div>
               <p className="text-slate-400">Customer</p>
               <p className="font-medium text-slate-800 dark:text-slate-100">{customer.name}</p>
@@ -112,7 +112,7 @@ export default function AgreementPrintModal({ customer, onClose }: AgreementPrin
             </div>
           </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-6 border-t border-dashed border-slate-300 pt-6 text-sm dark:border-slate-700">
+          <div className="mt-8 grid grid-cols-1 gap-6 border-t border-dashed border-slate-300 pt-6 text-sm dark:border-slate-700 sm:grid-cols-2 print:grid-cols-2">
             <div>
               <p className="mt-10 border-t border-slate-400 pt-1 text-xs text-slate-500">Customer signature</p>
             </div>

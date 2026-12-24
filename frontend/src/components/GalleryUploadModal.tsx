@@ -310,7 +310,7 @@ export default function GalleryUploadModal({ onClose, onSave, onComplete, initia
           </label>
         )}
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Select label="Work type" value={workType} onChange={setWorkType} options={[...workTypeOptions]} />
           <Select label="BHK" listKey="bhk" value={bhk} onChange={setBhk} options={['', ...bhkOptions]} />
           <Select label="Plot type" listKey="plotType" value={plotType} onChange={setPlotType} options={['', ...plotTypeOptions]} />

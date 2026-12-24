@@ -164,13 +164,13 @@ export default function Expenses() {
           their own row below, so there's never a chance of adding it against
           the wrong one. */}
       <section className="mt-4 rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 p-4 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4 dark:border-slate-800">
           <h3 className="font-semibold text-slate-900 dark:text-white">Customers</h3>
           <input
             value={customerSearch}
             onChange={(e) => setCustomerSearch(e.target.value)}
             placeholder="Search by name or area…"
-            className="input w-56"
+            className="input w-full sm:w-56"
           />
         </div>
         <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
@@ -582,7 +582,7 @@ function ExpenseFormModal({
           </span>
         </label>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Amount (₹)</span>
             <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="input" />

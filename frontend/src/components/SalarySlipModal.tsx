@@ -51,7 +51,7 @@ export default function SalarySlipModal({ slip, onClose }: { slip: SalarySlip; o
           SALARY SLIP — {formatMonth(slip.month).toUpperCase()}
         </p>
 
-        <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1 rounded border border-slate-200 p-3 text-sm">
+        <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1 rounded border border-slate-200 p-3 text-sm sm:grid-cols-2 print:grid-cols-2">
           {(
             [
               ['Employee', slip.employeeName],

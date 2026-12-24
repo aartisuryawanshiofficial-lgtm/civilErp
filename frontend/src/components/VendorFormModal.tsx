@@ -50,7 +50,7 @@ export default function VendorFormModal({ initial, categoryOptions, onClose, onS
           <input value={name} onChange={(e) => setName(e.target.value)} className="input" placeholder="e.g. Shree Cement Agency" />
         </label>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Mobile number</span>
             <input value={phone} onChange={(e) => setPhone(e.target.value)} className="input" placeholder="e.g. 9876543210" />

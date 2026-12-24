@@ -308,7 +308,7 @@ export default function WebsiteContent() {
 
           {/* Contact & socials */}
           <Section title="Contact & social links">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block">
                 <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Contact phone</span>
                 <input value={content.contactPhone} onChange={(e) => update({ contactPhone: e.target.value })} className="input" />
@@ -318,7 +318,7 @@ export default function WebsiteContent() {
                 <input value={content.contactEmail} onChange={(e) => update({ contactEmail: e.target.value })} className="input" />
               </label>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <SocialInput label="Facebook URL" value={content.socialLinks.facebook ?? ''} onChange={(v) => updateSocial('facebook', v)} />
               <SocialInput label="Instagram URL" value={content.socialLinks.instagram ?? ''} onChange={(v) => updateSocial('instagram', v)} />
               <SocialInput label="LinkedIn URL" value={content.socialLinks.linkedin ?? ''} onChange={(v) => updateSocial('linkedin', v)} />

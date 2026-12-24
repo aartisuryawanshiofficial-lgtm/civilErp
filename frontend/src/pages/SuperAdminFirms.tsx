@@ -98,7 +98,7 @@ export default function SuperAdminFirms() {
           onSubmit={handleSubmit}
           className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-white shadow-sm p-5 dark:border-slate-800 dark:bg-slate-900"
         >
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 Firm name
@@ -131,7 +131,7 @@ export default function SuperAdminFirms() {
           </div>
 
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">First admin login</p>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 Admin name

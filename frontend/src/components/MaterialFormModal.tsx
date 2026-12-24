@@ -78,7 +78,7 @@ export default function MaterialFormModal({ vendorName, initial, onClose, onSave
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Price (₹, optional)</span>
             <input type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className="input" />
@@ -94,7 +94,7 @@ export default function MaterialFormModal({ vendorName, initial, onClose, onSave
           </label>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Quality</span>
             <OptionSelect listKey="materialQuality" options={vendorMaterialQualities} value={quality ?? ''} onChange={setQuality} emptyLabel="Not set" />

@@ -81,7 +81,7 @@ export default function DataTable<T>({
   return (
     <div>
       {searchValue && (
-        <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <input
             value={search}
             onChange={(e) => {
@@ -89,7 +89,7 @@ export default function DataTable<T>({
               setPage(1)
             }}
             placeholder={searchPlaceholder}
-            className="input w-64"
+            className="input w-full sm:w-64"
           />
           <p className="text-xs text-slate-400">
             {sorted.length} {sorted.length === 1 ? 'row' : 'rows'}

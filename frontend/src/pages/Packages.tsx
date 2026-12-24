@@ -154,7 +154,7 @@ function PackageFormModal({
         </label>
         <div>
           <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Modules included</span>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {FEATURE_KEYS.map((key) => (
               <label key={key} className="flex items-center gap-2 rounded-md border border-slate-200 px-2 py-1.5 text-sm dark:border-slate-700">
                 <input type="checkbox" checked={features.includes(key)} onChange={() => toggleFeature(key)} className="h-4 w-4 accent-indigo-600" />
