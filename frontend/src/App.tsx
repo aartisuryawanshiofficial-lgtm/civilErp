@@ -31,6 +31,7 @@ import StaffDetails from './pages/StaffDetails'
 import Employees from './pages/Employees'
 import Notes from './pages/Notes'
 import DropdownOptions from './pages/DropdownOptions'
+import SystemGuide from './pages/SystemGuide'
 import Salary from './pages/Salary'
 import MySalary from './pages/MySalary'
 import ProtectedRoute from './routes/ProtectedRoute'
@@ -63,6 +64,7 @@ function App() {
                 <Route path="/super-admin/firms" element={<ProtectedRoute allow={['super_admin']}><SuperAdminFirms /></ProtectedRoute>} />
                 <Route path="/super-admin/packages" element={<ProtectedRoute allow={['super_admin']}><Packages /></ProtectedRoute>} />
                 <Route path="/super-admin/reports" element={<ProtectedRoute allow={['super_admin']}><PlatformReports /></ProtectedRoute>} />
+                <Route path="/super-admin/system-guide" element={<ProtectedRoute allow={['super_admin']}><SystemGuide /></ProtectedRoute>} />
 
                 {/* Admin */}
                 <Route path="/admin" element={<ProtectedRoute allow={['admin']}><AdminDashboard /></ProtectedRoute>} />
@@ -87,6 +89,7 @@ function App() {
                 <Route path="/admin/employees" element={<ProtectedRoute allow={['admin']} featureKey="staffSalary"><Employees /></ProtectedRoute>} />
                 <Route path="/admin/notes" element={<ProtectedRoute allow={['admin']}><Notes /></ProtectedRoute>} />
                 <Route path="/admin/dropdown-options" element={<ProtectedRoute allow={['admin']}><DropdownOptions /></ProtectedRoute>} />
+                <Route path="/admin/system-guide" element={<ProtectedRoute allow={['admin']} firmFlag="systemGuideEnabled"><SystemGuide /></ProtectedRoute>} />
                 <Route path="/admin/salary" element={<ProtectedRoute allow={['admin']} featureKey="staffSalary"><Salary /></ProtectedRoute>} />
 
                 {/* Shared (role-aware inside the page) */}

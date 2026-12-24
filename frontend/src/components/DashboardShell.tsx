@@ -67,6 +67,7 @@ export default function DashboardShell({ title, children }: DashboardShellProps)
         if (item.staffPermissionKey && user.role === 'staff' && user.permissions && !user.permissions[item.staffPermissionKey]) {
           return false
         }
+        if (item.firmFlag && user.role === 'admin' && !firm?.[item.firmFlag]) return false
         return true
       })
     : []

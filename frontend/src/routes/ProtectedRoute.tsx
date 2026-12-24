@@ -17,9 +17,12 @@ interface ProtectedRouteProps {
   // Staff-only: also blocks it if that staff member's own permission is
   // off, mirroring the nav-visibility check in DashboardShell.
   staffPermissionKey?: keyof StaffPermissions
+  // Admin-only: blocks it unless the Super Admin has switched this flag on
+  // for the admin's firm, mirroring NavItem.firmFlag in DashboardShell.
+  firmFlag?: 'systemGuideEnabled'
 }
 
-export default function ProtectedRoute({ children, allow, featureKey, staffPermissionKey }: ProtectedRouteProps) {
+export default function ProtectedRoute({ children, allow, featureKey, staffPermissionKey, firmFlag }: ProtectedRouteProps) {
   const { user, loading } = useAuth()
   const { firm } = useFirm()
 
@@ -32,6 +35,12 @@ export default function ProtectedRoute({ children, allow, featureKey, staffPermi
   }
   if (staffPermissionKey && user.role === 'staff' && user.permissions && !user.permissions[staffPermissionKey]) {
     return <NotAvailable />
+  }
+  if (firmFlag && user.role === 'admin') {
+    // The firm is still loading right after login — wait rather than flash
+    // "not available".
+    if (!firm) return null
+    if (!firm[firmFlag]) return <NotAvailable />
   }
 
   return <>{children}</>

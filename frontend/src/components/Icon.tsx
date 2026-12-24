@@ -165,6 +165,12 @@ const paths: Record<IconName, React.ReactNode> = {
       <path d="M4 6h.01M4 12h.01M4 18h.01" />
     </>
   ),
+  book: (
+    <>
+      <path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5v-2Z" />
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M8 7h8M8 11h6" />
+    </>
+  ),
 }
 
 interface IconProps {
