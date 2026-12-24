@@ -13,6 +13,9 @@ export class StaffPermission extends Model<InferAttributes<StaffPermission>, Inf
   declare viewScheduling: CreationOptional<boolean>
   declare viewVastuShastra: CreationOptional<boolean>
   declare manageOfficeExpenses: CreationOptional<boolean>
+  declare sendNotes: CreationOptional<boolean>
+  declare viewNotes: CreationOptional<boolean>
+  declare addDropdownOptions: CreationOptional<boolean>
 }
 
 // Defaults mirror frontend/src/lib/staffPermissions.ts's defaultStaffPermissions
@@ -29,6 +32,9 @@ StaffPermission.init(
     viewScheduling: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'view_scheduling' },
     viewVastuShastra: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'view_vastu_shastra' },
     manageOfficeExpenses: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'manage_office_expenses' },
+    sendNotes: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'send_notes' },
+    viewNotes: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'view_notes' },
+    addDropdownOptions: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'add_dropdown_options' },
   },
   { sequelize, modelName: 'StaffPermission', tableName: 'staff_permissions', timestamps: false },
 )

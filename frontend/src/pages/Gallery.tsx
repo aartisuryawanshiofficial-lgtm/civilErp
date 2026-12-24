@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext'
 import { useFirm } from '../context/FirmContext'
 import { listGallery, createGalleryItem, updateGalleryItem, deleteGalleryItem, type GalleryItem } from '../lib/gallery'
 import { useAsyncData } from '../lib/useAsyncData'
+import { useOptionList } from '../lib/dropdownOptions'
 import {
   bhkOptions,
   floorsOptions,
@@ -30,6 +31,15 @@ export default function Gallery() {
   const [viewerIndex, setViewerIndex] = useState<number | null>(null)
 
   const canEdit = user?.role === 'admin' || (user?.role === 'staff' && user.permissions?.manageGallery)
+
+  // Filters include the firm's custom tag options as well.
+  const bhkList = useOptionList('bhk', bhkOptions)
+  const plotTypeList = useOptionList('plotType', plotTypeOptions)
+  const structureTypeList = useOptionList('structureType', structureTypeOptions)
+  const usageTypeList = useOptionList('usageType', usageTypeOptions)
+  const floorsList = useOptionList('floors', floorsOptions)
+  const sqftRangeList = useOptionList('sqftRange', sqftRangeOptions)
+  const viewTypeList = useOptionList('viewType', viewTypeOptions)
 
   const [workType, setWorkType] = useState('All')
   const [bhk, setBhk] = useState('All')
@@ -59,7 +69,7 @@ export default function Gallery() {
   })
 
   async function handleUpload(data: { title: string; file?: File; tags: DesignTags; isPublic: boolean }) {
-    if (!firm) return
+    if (!firm) throw new Error('Your firm details are still loading. Please try again in a moment.')
     await createGalleryItem({ firmId: firm.id, ...data })
     setShowUpload(false)
     reload()
@@ -93,13 +103,13 @@ export default function Gallery() {
 
       <div className="mt-4 flex flex-wrap gap-2">
         <FilterSelect label="Work type" value={workType} onChange={setWorkType} options={[...workTypeOptions]} />
-        <FilterSelect label="BHK" value={bhk} onChange={setBhk} options={[...bhkOptions]} />
-        <FilterSelect label="Plot type" value={plotType} onChange={setPlotType} options={[...plotTypeOptions]} />
-        <FilterSelect label="Structure" value={structureType} onChange={setStructureType} options={[...structureTypeOptions]} />
-        <FilterSelect label="Usage" value={usageType} onChange={setUsageType} options={[...usageTypeOptions]} />
-        <FilterSelect label="Floors" value={floors} onChange={setFloors} options={[...floorsOptions]} />
-        <FilterSelect label="Built-up area" value={sqftRange} onChange={setSqftRange} options={[...sqftRangeOptions]} />
-        <FilterSelect label="Interior/Exterior" value={viewType} onChange={setViewType} options={[...viewTypeOptions]} />
+        <FilterSelect label="BHK" value={bhk} onChange={setBhk} options={bhkList} />
+        <FilterSelect label="Plot type" value={plotType} onChange={setPlotType} options={plotTypeList} />
+        <FilterSelect label="Structure" value={structureType} onChange={setStructureType} options={structureTypeList} />
+        <FilterSelect label="Usage" value={usageType} onChange={setUsageType} options={usageTypeList} />
+        <FilterSelect label="Floors" value={floors} onChange={setFloors} options={floorsList} />
+        <FilterSelect label="Built-up area" value={sqftRange} onChange={setSqftRange} options={sqftRangeList} />
+        <FilterSelect label="Interior/Exterior" value={viewType} onChange={setViewType} options={viewTypeList} />
       </div>
 
       {loading && <p className="mt-4 text-sm text-slate-400">Loading…</p>}

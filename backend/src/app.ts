@@ -14,6 +14,11 @@ import { customerExpensesRouter, expensesRouter } from './routes/expenses.routes
 import { officeExpensesRouter } from './routes/officeExpenses.routes'
 import { customerVisitsRouter, visitsRouter } from './routes/visits.routes'
 import { galleryRouter } from './routes/gallery.routes'
+import { employeesRouter, staffDetailsRouter } from './routes/staffDetails.routes'
+import { salaryRouter } from './routes/salary.routes'
+import { notesRouter } from './routes/notes.routes'
+import { dropdownOptionsRouter } from './routes/dropdownOptions.routes'
+import { systemGuideRouter } from './routes/systemGuide.routes'
 import { artistsRouter } from './routes/artists.routes'
 import { vendorsRouter } from './routes/vendors.routes'
 import { packagesRouter } from './routes/packages.routes'
@@ -66,6 +71,9 @@ app.use(
 app.use(express.json({ limit: '2mb' }))
 app.use(express.urlencoded({ extended: true }))
 if (!env.isProduction) app.use(morgan('dev'))
+// In production, log only failed requests (4xx/5xx), so a rejected upload or
+// expired login is visible in the server logs instead of leaving no trace.
+else app.use(morgan('tiny', { skip: (_req, res) => res.statusCode < 400 }))
 
 // Uploaded files (documents, gallery images) are served statically.
 app.use('/uploads', express.static(uploadRoot))
@@ -94,6 +102,12 @@ v1.use('/packages', packagesRouter)
 v1.use('/leads', leadsRouter)
 v1.use('/prompts', promptsRouter)
 v1.use('/dashboard', dashboardRouter)
+v1.use('/staff-details', staffDetailsRouter)
+v1.use('/employees', employeesRouter)
+v1.use('/salary', salaryRouter)
+v1.use('/notes', notesRouter)
+v1.use('/dropdown-options', dropdownOptionsRouter)
+v1.use('/system-guide', systemGuideRouter)
 
 // publicFirmsRouter still backs the admin CMS editor's own preview fetch
 // (GET /public/firms/:firmId/content, called with a known firmId while

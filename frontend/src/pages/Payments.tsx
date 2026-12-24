@@ -37,6 +37,8 @@ export default function Payments() {
   // This page is admin-only, so contractValue is never actually masked (null) here
   const totalContractValue = customers.reduce((sum, c) => sum + (c.contractValue ?? 0), 0)
   const totalPaidAllTime = payments.reduce((sum, p) => sum + p.amount, 0)
+  // Moved here from the Admin dashboard, unchanged: total of every payment received.
+  const totalRevenue = payments.reduce((s, p) => s + p.amount, 0)
   const outstanding = Math.max(totalContractValue - totalPaidAllTime, 0)
 
   const paymentColumns: DataTableColumn<Payment>[] = useMemo(
@@ -82,6 +84,7 @@ export default function Payments() {
   return (
     <DashboardShell title="Admin">
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <StatCard label="Revenue received" value={`₹${totalRevenue.toLocaleString('en-IN')}`} />
         <StatCard label="Received (filtered)" value={`₹${totalReceived.toLocaleString('en-IN')}`} />
         <StatCard label="Received (all time)" value={`₹${totalPaidAllTime.toLocaleString('en-IN')}`} />
         <StatCard label="Total contract value" value={`₹${totalContractValue.toLocaleString('en-IN')}`} />

@@ -8,6 +8,8 @@ export type DocumentCategory =
   | 'Payment Receipt'
   | 'Agreement / Bond'
   | 'Other'
+  // or a custom category the firm added (custom dropdown options)
+  | (string & {})
 
 export interface CustomerDocument {
   id: string

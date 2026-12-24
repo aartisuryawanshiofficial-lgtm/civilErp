@@ -23,6 +23,12 @@ export type IconName =
   | 'package'
   | 'layers'
   | 'receipt'
+  | 'id-card'
+  | 'banknote'
+  | 'briefcase'
+  | 'message'
+  | 'list'
+  | 'book'
 
 export interface NavItem {
   label: string
@@ -37,6 +43,9 @@ export interface NavItem {
   // lets an admin decide per staff member "as per his desire" which of
   // these modules they can see, on top of whatever the firm's plan allows.
   staffPermissionKey?: keyof StaffPermissions
+  // Admin-only: hidden unless the Super Admin has switched this on for the
+  // admin's firm (e.g. the System Guide — see firms.system_guide_enabled).
+  firmFlag?: 'systemGuideEnabled'
 }
 
 export const navByRole: Record<RoleCode, NavItem[]> = {
@@ -45,6 +54,7 @@ export const navByRole: Record<RoleCode, NavItem[]> = {
     { label: 'Firms', to: '/super-admin/firms', icon: 'building' },
     { label: 'Packages', to: '/super-admin/packages', icon: 'layers' },
     { label: 'Platform Reports', to: '/super-admin/reports', icon: 'bar-chart' },
+    { label: 'System Guide', to: '/super-admin/system-guide', icon: 'book' },
   ],
   admin: [
     { label: 'Dashboard', to: '/admin', icon: 'home' },
@@ -61,10 +71,15 @@ export const navByRole: Record<RoleCode, NavItem[]> = {
     { label: 'Documents', to: '/admin/documents', icon: 'file-text', featureKey: 'documents' },
     { label: 'Scheduling', to: '/admin/scheduling', icon: 'calendar', featureKey: 'scheduling' },
     { label: 'Website Content', to: '/admin/website', icon: 'globe', featureKey: 'websiteContent' },
-    { label: 'Staff', to: '/admin/staff', icon: 'user-check' },
+    { label: 'Staff Details', to: '/admin/staff-details', icon: 'id-card' },
+    { label: 'Employees', to: '/admin/employees', icon: 'briefcase', featureKey: 'staffSalary' },
+    { label: 'Salary & Payslips', to: '/admin/salary', icon: 'banknote', featureKey: 'staffSalary' },
+    { label: 'Notes', to: '/admin/notes', icon: 'message' },
     { label: 'Permission Matrix', to: '/admin/permissions', icon: 'shield' },
     { label: 'Reports', to: '/admin/reports', icon: 'bar-chart' },
+    { label: 'Dropdown Options', to: '/admin/dropdown-options', icon: 'list' },
     { label: 'Firm Settings', to: '/admin/settings', icon: 'settings' },
+    { label: 'System Guide', to: '/admin/system-guide', icon: 'book', firmFlag: 'systemGuideEnabled' },
   ],
   staff: [
     { label: 'Dashboard', to: '/staff', icon: 'home' },
@@ -80,5 +95,9 @@ export const navByRole: Record<RoleCode, NavItem[]> = {
       featureKey: 'officeExpenses',
       staffPermissionKey: 'manageOfficeExpenses',
     },
+    { label: 'My Salary', to: '/staff/my-salary', icon: 'banknote', featureKey: 'staffSalary' },
+    { label: 'Notes', to: '/staff/notes', icon: 'message', staffPermissionKey: 'viewNotes' },
   ],
+  // Employees only have their own salary portal (slips + notes).
+  employee: [{ label: 'My Salary', to: '/employee', icon: 'banknote', featureKey: 'staffSalary' }],
 }

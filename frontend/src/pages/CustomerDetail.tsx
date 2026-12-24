@@ -31,6 +31,7 @@ import { listVisitsByCustomer, createVisit, updateVisit, deleteVisit, type Visit
 import { listArtists, type Artist } from '../lib/artists'
 import StarRating from '../components/StarRating'
 import SiteLocationCard from '../components/SiteLocationCard'
+import OptionSelect from '../components/OptionSelect'
 import { useAsyncData } from '../lib/useAsyncData'
 
 const docCategories: DocumentCategory[] = [
@@ -467,11 +468,7 @@ function DocumentsTab({
           </label>
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Category</span>
-            <select value={category} onChange={(e) => setCategory(e.target.value as DocumentCategory)} className="input w-auto">
-              {docCategories.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
+            <OptionSelect listKey="documentCategory" options={docCategories} value={category} onChange={setCategory} className="input w-auto" />
           </label>
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">File (optional)</span>
@@ -499,11 +496,7 @@ function DocumentsTab({
             {editingId === d.id ? (
               <div className="space-y-2">
                 <input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} className="input text-sm" />
-                <select value={editCategory} onChange={(e) => setEditCategory(e.target.value as DocumentCategory)} className="input text-sm">
-                  {docCategories.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
+                <OptionSelect listKey="documentCategory" options={docCategories} value={editCategory} onChange={setEditCategory} className="input text-sm" />
                 <div className="flex gap-2">
                   <button onClick={() => saveEdit(d.id)} className="rounded-md bg-indigo-600 px-2 py-1 text-xs font-medium text-white hover:bg-indigo-700">
                     Save
@@ -627,11 +620,7 @@ function PaymentsTab({
           </label>
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Mode</span>
-            <select value={mode} onChange={(e) => setMode(e.target.value as PaymentMode)} className="input w-auto">
-              {paymentModes.map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
+            <OptionSelect listKey="paymentMode" options={paymentModes} value={mode} onChange={setMode} className="input w-auto" />
           </label>
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Milestone</span>
@@ -654,11 +643,7 @@ function PaymentsTab({
             <div key={p.id} className="flex flex-wrap items-end gap-3 p-3">
               <input type="number" value={editAmount} onChange={(e) => setEditAmount(e.target.value)} className="input w-28 text-sm" />
               <input type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} className="input w-auto text-sm" />
-              <select value={editMode} onChange={(e) => setEditMode(e.target.value as PaymentMode)} className="input w-auto text-sm">
-                {paymentModes.map((m) => (
-                  <option key={m}>{m}</option>
-                ))}
-              </select>
+              <OptionSelect listKey="paymentMode" options={paymentModes} value={editMode} onChange={setEditMode} className="input w-auto text-sm" />
               <input value={editMilestone} onChange={(e) => setEditMilestone(e.target.value)} className="input text-sm" placeholder="Milestone" />
               <button onClick={() => saveEdit(p.id)} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700">
                 Save
@@ -771,11 +756,7 @@ function VisitsTab({
         </label>
         <label className="block">
           <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Type</span>
-          <select value={type} onChange={(e) => setType(e.target.value as VisitType)} className="input w-auto">
-            {visitTypes.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
+          <OptionSelect listKey="visitType" options={visitTypes} value={type} onChange={setType} className="input w-auto" />
         </label>
         <label className="block flex-1">
           <span className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Notes</span>
@@ -791,11 +772,7 @@ function VisitsTab({
           editingId === v.id ? (
             <div key={v.id} className="flex flex-wrap items-end gap-3 p-3">
               <input type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} className="input w-auto text-sm" />
-              <select value={editType} onChange={(e) => setEditType(e.target.value as VisitType)} className="input w-auto text-sm">
-                {visitTypes.map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
+              <OptionSelect listKey="visitType" options={visitTypes} value={editType} onChange={setEditType} className="input w-auto text-sm" />
               <input value={editNotes} onChange={(e) => setEditNotes(e.target.value)} className="input flex-1 text-sm" placeholder="Notes" />
               <button onClick={() => saveEdit(v.id)} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700">
                 Save

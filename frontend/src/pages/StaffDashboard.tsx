@@ -14,6 +14,7 @@ export default function StaffDashboard() {
   // on — see navigation.ts's staffPermissionKey doc comment.
   const canSeeOfficeExpenses =
     (!firm?.features || firm.features.includes('officeExpenses')) && !!user?.permissions?.manageOfficeExpenses
+  const canSeeSalary = !firm?.features || firm.features.includes('staffSalary')
 
   const { data: officeExpenseSummary } = useAsyncData<OfficeExpenseSummary | null>(
     () => (canSeeOfficeExpenses ? getOfficeExpenseSummary() : Promise.resolve(null)),
@@ -45,6 +46,11 @@ export default function StaffDashboard() {
         {canSeeOfficeExpenses && (
           <Link to="/staff/office-expenses" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
             Office Expenses
+          </Link>
+        )}
+        {canSeeSalary && (
+          <Link to="/staff/my-salary" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
+            My Salary
           </Link>
         )}
       </div>

@@ -17,6 +17,7 @@ export const FEATURE_KEYS = [
   'scheduling',
   'websiteContent',
   'officeExpenses',
+  'staffSalary',
 ] as const
 
 export type FeatureKey = (typeof FEATURE_KEYS)[number]

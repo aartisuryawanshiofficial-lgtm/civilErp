@@ -13,6 +13,7 @@ export class Firm extends Model<InferAttributes<Firm>, InferCreationAttributes<F
   declare email: string | null
   declare gstin: string | null
   declare packageId: string | null
+  declare systemGuideEnabled: CreationOptional<boolean>
   declare createdAt: CreationOptional<Date>
 }
 
@@ -40,6 +41,9 @@ Firm.init(
     // null is treated as "unrestricted" by requireFeature.ts, a safety net
     // that only matters if a package is ever deleted out from under a firm.
     packageId: { type: DataTypes.UUID, allowNull: true, field: 'package_id' },
+    // Whether this firm's admin may open the System Guide module — set only
+    // by super_admin (see PATCH /firms/:id/system-guide).
+    systemGuideEnabled: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'system_guide_enabled' },
     createdAt: { type: DataTypes.DATE },
   },
   { sequelize, modelName: 'Firm', tableName: 'firms' },

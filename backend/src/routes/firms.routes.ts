@@ -127,6 +127,22 @@ firmsRouter.patch(
   }),
 )
 
+// Turns the System Guide module on/off for this firm's admin. Only the
+// Super Admin decides this — an admin can never grant it to themselves.
+firmsRouter.patch(
+  '/:id/system-guide',
+  requireRole('super_admin'),
+  asyncHandler(async (req, res) => {
+    const { enabled } = req.body as { enabled?: unknown }
+    if (typeof enabled !== 'boolean') throw badRequest('enabled must be true or false.')
+    const firm = await Firm.findByPk(req.params.id)
+    if (!firm) throw notFound('Firm not found.')
+    await firm.update({ systemGuideEnabled: enabled })
+    await firm.reload({ include: packageInclude })
+    res.json(serializeFirm(firm))
+  }),
+)
+
 firmsRouter.delete(
   '/:id',
   requireRole('super_admin'),

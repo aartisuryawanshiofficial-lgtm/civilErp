@@ -16,7 +16,12 @@ export default function AgreementPrintModal({ customer, onClose }: AgreementPrin
     window.print()
   }
 
-  const bySection = agreementSections
+  // Built-in sections in their usual order, then any custom sections the
+  // firm added (custom dropdown options), so no item is left off the print.
+  const customSections = [...new Set(customer.agreementItems.map((i) => i.section))].filter(
+    (section) => !(agreementSections as readonly string[]).includes(section),
+  )
+  const bySection = [...agreementSections, ...customSections]
     .map((section) => ({ section, items: customer.agreementItems.filter((i) => i.section === section) }))
     .filter((g) => g.items.length > 0)
 

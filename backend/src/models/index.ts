@@ -24,6 +24,11 @@ import { VendorMaterial } from './VendorMaterial'
 import { VendorRating } from './VendorRating'
 import { VendorCategory } from './VendorCategory'
 import { MaterialCatalogItem } from './MaterialCatalogItem'
+import { StaffProfile } from './StaffProfile'
+import { SalaryStructure } from './SalaryStructure'
+import { SalarySlip } from './SalarySlip'
+import { StaffNote } from './StaffNote'
+import { DropdownOption } from './DropdownOption'
 
 Firm.hasMany(User, { foreignKey: 'firmId' })
 User.belongsTo(Firm, { foreignKey: 'firmId' })
@@ -107,6 +112,16 @@ VendorRating.belongsTo(Customer, { foreignKey: 'customerId' })
 MaterialVendor.hasMany(VendorCategory, { foreignKey: 'vendorId', as: 'categoryRows', onDelete: 'CASCADE' })
 VendorCategory.belongsTo(MaterialVendor, { foreignKey: 'vendorId' })
 
+// Staff details & salary module (additive — nothing above changes).
+User.hasOne(StaffProfile, { foreignKey: 'userId', as: 'profile', onDelete: 'CASCADE' })
+StaffProfile.belongsTo(User, { foreignKey: 'userId' })
+User.hasOne(SalaryStructure, { foreignKey: 'userId', as: 'salaryStructure', onDelete: 'CASCADE' })
+SalaryStructure.belongsTo(User, { foreignKey: 'userId' })
+User.hasMany(SalarySlip, { foreignKey: 'userId', as: 'salarySlips', onDelete: 'CASCADE' })
+SalarySlip.belongsTo(User, { foreignKey: 'userId' })
+StaffNote.belongsTo(User, { foreignKey: 'senderId', as: 'sender' })
+StaffNote.belongsTo(User, { foreignKey: 'recipientId', as: 'recipient' })
+
 export {
   Firm,
   Package,
@@ -134,4 +149,9 @@ export {
   VendorRating,
   VendorCategory,
   MaterialCatalogItem,
+  StaffProfile,
+  SalaryStructure,
+  SalarySlip,
+  StaffNote,
+  DropdownOption,
 }

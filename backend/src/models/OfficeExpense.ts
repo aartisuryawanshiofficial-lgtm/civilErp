@@ -1,7 +1,9 @@
 import { DataTypes, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes } from 'sequelize'
 import { sequelize } from '../config/database'
 
-export type OfficeExpensePaymentMode = 'Cash' | 'UPI'
+// Built-in modes; custom ones come from the shared 'paymentMode' dropdown list.
+export const OFFICE_EXPENSE_PAYMENT_MODES = ['Cash', 'UPI'] as const
+export type OfficeExpensePaymentMode = string
 
 // Daily office running costs (stationery, tea, printing, equipment,
 // electricity, fuel, etc.) — firm-wide and never tied to a customer, unlike
@@ -34,7 +36,7 @@ OfficeExpense.init(
       },
     },
     paymentMode: {
-      type: DataTypes.ENUM('Cash', 'UPI'),
+      type: DataTypes.STRING(50),
       allowNull: false,
       defaultValue: 'Cash',
       field: 'payment_mode',

@@ -11,6 +11,7 @@ import {
   type VendorMaterial,
 } from '../lib/vendors'
 import { useAsyncData } from '../lib/useAsyncData'
+import OptionSelect from './OptionSelect'
 
 interface MaterialFormModalProps {
   vendorName: string
@@ -96,25 +97,11 @@ export default function MaterialFormModal({ vendorName, initial, onClose, onSave
         <div className="grid grid-cols-2 gap-4">
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Quality</span>
-            <select value={quality ?? ''} onChange={(e) => setQuality(e.target.value as MaterialInput['quality'])} className="input">
-              <option value="">Not set</option>
-              {vendorMaterialQualities.map((q) => (
-                <option key={q} value={q}>
-                  {q}
-                </option>
-              ))}
-            </select>
+            <OptionSelect listKey="materialQuality" options={vendorMaterialQualities} value={quality ?? ''} onChange={setQuality} emptyLabel="Not set" />
           </label>
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Supply type</span>
-            <select value={supplyType ?? ''} onChange={(e) => setSupplyType(e.target.value as MaterialInput['supplyType'])} className="input">
-              <option value="">Not set</option>
-              {vendorMaterialSupplyTypes.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
+            <OptionSelect listKey="materialSupplyType" options={vendorMaterialSupplyTypes} value={supplyType ?? ''} onChange={setSupplyType} emptyLabel="Not set" />
           </label>
         </div>
 

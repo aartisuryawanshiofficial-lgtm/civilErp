@@ -8,6 +8,8 @@ import { requireFeature } from '../middleware/requireFeature'
 import { nextReceiptNo } from '../utils/receiptNumber'
 import { asyncHandler } from '../utils/asyncHandler'
 import { badRequest, notFound } from '../utils/httpError'
+import { assertOption } from '../utils/dropdownOptions'
+import { PAYMENT_MODES } from '../models/Payment'
 
 async function assertCustomerInFirm(customerId: string, firmId: string) {
   const customer = await Customer.findOne({ where: { id: customerId, firmId } })
@@ -80,6 +82,7 @@ paymentsRouter.post(
     const { customerId, amount, date, mode, milestone, reference, remarks } = req.body as Record<string, string | number>
     if (!customerId || !amount || !date || !mode) throw badRequest('customerId, amount, date and mode are required.')
     await assertCustomerInFirm(customerId as string, firmId)
+    await assertOption(firmId, 'paymentMode', mode as string, PAYMENT_MODES, 'payment mode')
 
     const payment = await createPaymentWithReceipt({
       firmId,
@@ -103,6 +106,7 @@ paymentsRouter.patch(
     const payment = await Payment.findOne({ where: { id: req.params.id, firmId } })
     if (!payment) throw notFound('Payment not found.')
     const { amount, date, mode, milestone, reference, remarks } = req.body as Partial<Payment>
+    await assertOption(firmId, 'paymentMode', mode, PAYMENT_MODES, 'payment mode')
     await payment.update({ amount, date, mode, milestone, reference, remarks })
     res.json(payment)
   }),

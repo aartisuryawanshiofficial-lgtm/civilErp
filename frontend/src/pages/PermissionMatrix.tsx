@@ -17,6 +17,9 @@ const permissionColumns: { key: keyof StaffPermissions; label: string }[] = [
   { key: 'viewScheduling', label: 'See Scheduling' },
   { key: 'viewVastuShastra', label: 'See Vastu Shastra' },
   { key: 'manageOfficeExpenses', label: 'Office Expenses' },
+  { key: 'viewNotes', label: 'View Notes' },
+  { key: 'sendNotes', label: 'Send Notes' },
+  { key: 'addDropdownOptions', label: 'Add Dropdown Options' },
 ]
 
 export default function PermissionMatrix() {
@@ -137,8 +140,8 @@ export default function PermissionMatrix() {
               <p className="text-sm font-medium text-slate-600">No staff accounts yet</p>
               <p className="mt-1 text-xs text-slate-400">
                 Add staff from the{' '}
-                <Link to="/admin/staff" className="font-medium text-indigo-600 hover:underline">
-                  Staff
+                <Link to="/admin/staff-details" className="font-medium text-indigo-600 hover:underline">
+                  Staff Details
                 </Link>{' '}
                 page, then fine-tune their access here.
               </p>

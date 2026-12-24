@@ -4,7 +4,6 @@ import FirmLogo from '../components/FirmLogo'
 import StatCard from '../components/StatCard'
 import { useFirm } from '../context/FirmContext'
 import { listCustomers, type Customer } from '../lib/customers'
-import { listPayments, type Payment } from '../lib/payments'
 import { getOfficeExpenseSummary, type OfficeExpenseSummary } from '../lib/officeExpenses'
 import { useAsyncData } from '../lib/useAsyncData'
 
@@ -18,18 +17,12 @@ export default function AdminDashboard() {
     [firm],
     [],
   )
-  const { data: payments, loading: paymentsLoading } = useAsyncData<Payment[]>(
-    () => (firm ? listPayments(firm.id) : Promise.resolve([])),
-    [firm],
-    [],
-  )
   const { data: officeExpenseSummary } = useAsyncData<OfficeExpenseSummary | null>(
     () => (hasOfficeExpenses ? getOfficeExpenseSummary() : Promise.resolve(null)),
     [hasOfficeExpenses],
     null,
   )
-  const loading = customersLoading || paymentsLoading
-  const totalRevenue = payments.reduce((s, p) => s + p.amount, 0)
+  const loading = customersLoading
 
   return (
     <DashboardShell title="Admin">
@@ -57,7 +50,6 @@ export default function AdminDashboard() {
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <StatCard label="Customers" value={customers.length} />
         <StatCard label="Ongoing" value={customers.filter((c) => c.status === 'Ongoing').length} />
-        <StatCard label="Revenue received" value={`₹${totalRevenue.toLocaleString('en-IN')}`} />
         <StatCard label="Leads" value={customers.filter((c) => c.status === 'Lead').length} />
         {hasOfficeExpenses && (
           <StatCard

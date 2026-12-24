@@ -22,6 +22,9 @@ export interface Firm {
   packageId?: string | null
   packageName?: string | null
   features?: FeatureKey[] | null
+  // Whether this firm's admin may open the System Guide. Only super_admin
+  // can change it (setSystemGuideAccess).
+  systemGuideEnabled?: boolean
   createdAt: string
 }
 
@@ -68,6 +71,11 @@ export function revokeSiteKey(id: string): Promise<void> {
 
 export function getFirm(id: string): Promise<Firm> {
   return apiGet<Firm>(`/firms/${id}`)
+}
+
+// super_admin only: lets (or stops) this firm's admin open the System Guide.
+export function setSystemGuideAccess(id: string, enabled: boolean): Promise<Firm> {
+  return apiPatch<Firm>(`/firms/${id}/system-guide`, { enabled })
 }
 
 export function updateFirm(id: string, patch: Partial<Omit<Firm, 'id' | 'createdAt'>>): Promise<Firm> {

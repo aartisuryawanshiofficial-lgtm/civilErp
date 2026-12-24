@@ -42,6 +42,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const data = text ? JSON.parse(text) : null
 
   if (!res.ok) {
+    // A login token lasts JWT_EXPIRES_IN (12h by default). A tab left open
+    // longer keeps showing the app, but every save then fails with 401, so
+    // tell the user plainly what to do instead of "Invalid or expired token."
+    if (res.status === 401 && token && path !== '/auth/login') {
+      throw new Error('Your login session has expired. Please log out and log in again, then retry.')
+    }
     const message = (data && typeof data === 'object' && 'error' in data && data.error) || `Request failed (${res.status})`
     throw new Error(message)
   }
@@ -68,6 +74,19 @@ export function apiPatch<T>(path: string, body?: unknown): Promise<T> {
 
 export function apiPut<T>(path: string, body?: unknown): Promise<T> {
   return request<T>(path, { method: 'PUT', body: toBody(body) })
+}
+
+// Downloads a file (e.g. a salary slip PDF) from an authenticated endpoint
+// and saves it with the given name; also usable to open it in a new tab.
+export async function apiFetchBlob(path: string): Promise<Blob> {
+  const token = getAuthToken()
+  const res = await fetch(`${API_BASE}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  if (!res.ok) {
+    if (res.status === 401 && token) throw new Error('Your login session has expired. Please log out and log in again, then retry.')
+    const data = await res.json().catch(() => null)
+    throw new Error((data && data.error) || `Download failed (${res.status})`)
+  }
+  return res.blob()
 }
 
 export function apiDelete<T = void>(path: string): Promise<T> {

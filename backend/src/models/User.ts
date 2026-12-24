@@ -1,7 +1,7 @@
 import { DataTypes, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes } from 'sequelize'
 import { sequelize } from '../config/database'
 
-export type RoleCode = 'super_admin' | 'admin' | 'staff'
+export type RoleCode = 'super_admin' | 'admin' | 'staff' | 'employee'
 
 export class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
   declare id: CreationOptional<string>
@@ -20,7 +20,7 @@ User.init(
     name: { type: DataTypes.STRING(150), allowNull: false },
     username: { type: DataTypes.STRING(150), allowNull: false, unique: true },
     passwordHash: { type: DataTypes.STRING(100), allowNull: false, field: 'password_hash' },
-    role: { type: DataTypes.ENUM('super_admin', 'admin', 'staff'), allowNull: false },
+    role: { type: DataTypes.ENUM('super_admin', 'admin', 'staff', 'employee'), allowNull: false },
     createdAt: { type: DataTypes.DATE },
   },
   { sequelize, modelName: 'User', tableName: 'users' },

@@ -4,6 +4,7 @@ import StatCard from '../components/StatCard'
 import Modal from '../components/Modal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import CategoryDonutChart from '../components/CategoryDonutChart'
+import OptionSelect from '../components/OptionSelect'
 import { useAuth } from '../context/AuthContext'
 import {
   createOfficeExpense,
@@ -319,11 +320,7 @@ function OfficeExpenseFormModal({
 
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Paid via</span>
-          <select value={paymentMode} onChange={(e) => setPaymentMode(e.target.value as OfficeExpensePaymentMode)} className="input w-auto">
-            {PAYMENT_MODES.map((m) => (
-              <option key={m}>{m}</option>
-            ))}
-          </select>
+          <OptionSelect listKey="paymentMode" options={PAYMENT_MODES} value={paymentMode} onChange={setPaymentMode} className="input w-auto" />
         </label>
 
         <label className="block">

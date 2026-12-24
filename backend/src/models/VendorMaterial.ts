@@ -10,10 +10,12 @@ export class VendorMaterial extends Model<InferAttributes<VendorMaterial>, Infer
   declare id: CreationOptional<string>
   declare vendorId: string
   declare materialName: string
-  declare quality: (typeof VENDOR_MATERIAL_QUALITIES)[number] | null
+  // Built-in values above, or a custom dropdown option (lists
+  // 'materialQuality' / 'materialSupplyType').
+  declare quality: string | null
   declare price: number | null
   declare unit: string | null
-  declare supplyType: (typeof VENDOR_MATERIAL_SUPPLY_TYPES)[number] | null
+  declare supplyType: string | null
 }
 
 VendorMaterial.init(
@@ -21,10 +23,10 @@ VendorMaterial.init(
     id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
     vendorId: { type: DataTypes.UUID, allowNull: false, field: 'vendor_id' },
     materialName: { type: DataTypes.STRING(150), allowNull: false, field: 'material_name' },
-    quality: { type: DataTypes.ENUM(...VENDOR_MATERIAL_QUALITIES), allowNull: true },
+    quality: { type: DataTypes.STRING(50), allowNull: true },
     price: { type: DataTypes.DECIMAL(12, 2), allowNull: true },
     unit: { type: DataTypes.STRING(50), allowNull: true },
-    supplyType: { type: DataTypes.ENUM(...VENDOR_MATERIAL_SUPPLY_TYPES), allowNull: true, field: 'supply_type' },
+    supplyType: { type: DataTypes.STRING(50), allowNull: true, field: 'supply_type' },
   },
   { sequelize, modelName: 'VendorMaterial', tableName: 'vendor_materials', timestamps: false },
 )

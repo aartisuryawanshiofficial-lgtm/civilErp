@@ -1,6 +1,7 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from './apiClient'
 
-export type OfficeExpensePaymentMode = 'Cash' | 'UPI'
+// Built-in modes, or a custom payment mode the firm added.
+export type OfficeExpensePaymentMode = 'Cash' | 'UPI' | (string & {})
 
 export interface OfficeExpense {
   id: string
