@@ -32,6 +32,7 @@ import Employees from './pages/Employees'
 import Notes from './pages/Notes'
 import DropdownOptions from './pages/DropdownOptions'
 import SystemGuide from './pages/SystemGuide'
+import Reimbursements from './pages/Reimbursements'
 import Salary from './pages/Salary'
 import MySalary from './pages/MySalary'
 import ProtectedRoute from './routes/ProtectedRoute'
@@ -90,6 +91,8 @@ function App() {
                 <Route path="/admin/notes" element={<ProtectedRoute allow={['admin']}><Notes /></ProtectedRoute>} />
                 <Route path="/admin/dropdown-options" element={<ProtectedRoute allow={['admin']}><DropdownOptions /></ProtectedRoute>} />
                 <Route path="/admin/system-guide" element={<ProtectedRoute allow={['admin']} firmFlag="systemGuideEnabled"><SystemGuide /></ProtectedRoute>} />
+                <Route path="/admin/reimbursements" element={<ProtectedRoute allow={['admin']}><Reimbursements /></ProtectedRoute>} />
+                <Route path="/staff/reimbursements" element={<ProtectedRoute allow={['staff']}><Reimbursements /></ProtectedRoute>} />
                 <Route path="/admin/salary" element={<ProtectedRoute allow={['admin']} featureKey="staffSalary"><Salary /></ProtectedRoute>} />
 
                 {/* Shared (role-aware inside the page) */}

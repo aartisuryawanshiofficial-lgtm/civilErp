@@ -165,6 +165,12 @@ const paths: Record<IconName, React.ReactNode> = {
       <path d="M4 6h.01M4 12h.01M4 18h.01" />
     </>
   ),
+  refund: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M14 10h-3.5a1.5 1.5 0 0 0 0 3h3a1.5 1.5 0 0 1 0 3H9M12 8.5v1.5M12 16v1.5" />
+    </>
+  ),
   book: (
     <>
       <path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5v-2Z" />

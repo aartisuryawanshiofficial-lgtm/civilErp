@@ -4,7 +4,7 @@ import { randomUUID } from 'crypto'
 import multer from 'multer'
 import type { Request } from 'express'
 import { env } from '../config/env'
-import { unauthorized } from '../utils/httpError'
+import { badRequest, unauthorized } from '../utils/httpError'
 
 const uploadRoot = path.resolve(process.cwd(), env.uploadDir)
 
@@ -32,6 +32,32 @@ export const upload = multer({
   storage,
   limits: { fileSize: env.maxUploadMb * 1024 * 1024 },
 })
+
+// Receipts / bills for the Reimbursement module: images (JPG, JPEG, PNG) or
+// PDF only, checked by both extension and MIME type.
+const RECEIPT_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.pdf'])
+const RECEIPT_MIME_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/pjpeg', 'image/png', 'application/pdf'])
+
+export const receiptUpload = multer({
+  storage,
+  limits: { fileSize: env.maxUploadMb * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase()
+    if (!RECEIPT_EXTENSIONS.has(ext) || !RECEIPT_MIME_TYPES.has(file.mimetype)) {
+      return cb(badRequest('The receipt must be a JPG, JPEG, PNG or PDF file.'))
+    }
+    cb(null, true)
+  },
+})
+
+// Deletes a previously uploaded file given its stored URL (…/uploads/<firm>/<file>).
+// Only ever touches a file directly inside that firm's own upload folder.
+export function removeUploadedFile(url: string | null | undefined, firmId: string): void {
+  if (!url) return
+  const filename = path.basename(url.split('?')[0])
+  if (!filename || !url.includes(`/uploads/${firmId}/`)) return
+  fs.promises.unlink(path.join(uploadRoot, firmId, filename)).catch(() => undefined)
+}
 
 // Converts the saved file's disk path into the URL clients should store/use.
 // Absolute (not just "/uploads/...") because the frontend and API can be on

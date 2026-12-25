@@ -29,6 +29,7 @@ import { SalaryStructure } from './SalaryStructure'
 import { SalarySlip } from './SalarySlip'
 import { StaffNote } from './StaffNote'
 import { DropdownOption } from './DropdownOption'
+import { Reimbursement, ReimbursementEvent } from './Reimbursement'
 
 Firm.hasMany(User, { foreignKey: 'firmId' })
 User.belongsTo(Firm, { foreignKey: 'firmId' })
@@ -121,6 +122,10 @@ User.hasMany(SalarySlip, { foreignKey: 'userId', as: 'salarySlips', onDelete: 'C
 SalarySlip.belongsTo(User, { foreignKey: 'userId' })
 StaffNote.belongsTo(User, { foreignKey: 'senderId', as: 'sender' })
 StaffNote.belongsTo(User, { foreignKey: 'recipientId', as: 'recipient' })
+Reimbursement.belongsTo(User, { foreignKey: 'userId', as: 'staff' })
+Reimbursement.belongsTo(User, { foreignKey: 'submittedBy', as: 'submitter' })
+Reimbursement.hasMany(ReimbursementEvent, { foreignKey: 'reimbursementId', as: 'events', onDelete: 'CASCADE' })
+ReimbursementEvent.belongsTo(Reimbursement, { foreignKey: 'reimbursementId' })
 
 export {
   Firm,
@@ -154,4 +159,6 @@ export {
   SalarySlip,
   StaffNote,
   DropdownOption,
+  Reimbursement,
+  ReimbursementEvent,
 }

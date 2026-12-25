@@ -23,6 +23,7 @@ export type DropdownListKey =
   | 'floors'
   | 'sqftRange'
   | 'viewType'
+  | 'reimbursementCategory'
 
 export const MAX_OPTION_LENGTH = 50
 

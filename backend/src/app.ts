@@ -19,6 +19,7 @@ import { salaryRouter } from './routes/salary.routes'
 import { notesRouter } from './routes/notes.routes'
 import { dropdownOptionsRouter } from './routes/dropdownOptions.routes'
 import { systemGuideRouter } from './routes/systemGuide.routes'
+import { reimbursementsRouter } from './routes/reimbursements.routes'
 import { artistsRouter } from './routes/artists.routes'
 import { vendorsRouter } from './routes/vendors.routes'
 import { packagesRouter } from './routes/packages.routes'
@@ -108,6 +109,7 @@ v1.use('/salary', salaryRouter)
 v1.use('/notes', notesRouter)
 v1.use('/dropdown-options', dropdownOptionsRouter)
 v1.use('/system-guide', systemGuideRouter)
+v1.use('/reimbursements', reimbursementsRouter)
 
 // publicFirmsRouter still backs the admin CMS editor's own preview fetch
 // (GET /public/firms/:firmId/content, called with a known firmId while

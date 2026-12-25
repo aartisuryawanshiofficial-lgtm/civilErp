@@ -57,7 +57,7 @@ export const GUIDE_GROUPS: GuideGroup[] = [
   {
     id: 'money',
     title: 'Money & accounts',
-    intro: 'Money received from customers, money spent on sites, and money spent running the office.',
+    intro: 'Money received from customers, money spent on sites and running the office, and staff expense claims.',
   },
   {
     id: 'operations',
@@ -616,6 +616,61 @@ export const GUIDE_MODULES: GuideModule[] = [
     ],
   },
 
+  {
+    id: 'reimbursements',
+    group: 'money',
+    title: 'Reimbursements',
+    icon: 'refund',
+    where: 'Admin › Reimbursements; Staff › Reimbursements',
+    who: 'Admin; every staff member (their own requests only)',
+    what: 'Staff claim back money they spent for the firm, with the receipt as proof. The admin reviews each claim, approves or rejects it, and records when it is paid.',
+    why: [
+      'No more paper bills and forgotten claims. Every claim, receipt and decision is in one place.',
+      'Staff can see the status of their claims at any time.',
+      'The admin knows exactly how much is owed to staff and where the money goes.',
+    ],
+    how: [
+      'A request has an expense title, category, amount, expense date, description and a receipt / bill (JPG, JPEG, PNG or PDF, up to 15 MB). The receipt is required.',
+      'Status flow: Pending → Approved → Paid. The admin can also reject a Pending or Approved request, giving a reason. A rejected request can be approved later. Paid is final.',
+      'Staff see only their own requests. They can edit or delete a request while it is Pending.',
+      'The admin sees every request and can file one on behalf of a staff member, edit any request that is not Paid, delete requests and add comments. Comments, the rejection reason and every status change appear in the request’s history, which the staff member can see too.',
+      'Filters: status, staff member, category, expense date range and search.',
+      'Reports tab (admin): total claimed, paid, approved-but-unpaid, pending and rejected amounts, with breakdowns by staff member, category and month. Export to CSV or print.',
+      'Categories can be extended with “+ Add new option…” (see Dropdown Options).',
+    ],
+    tasks: [
+      {
+        task: 'Submit a reimbursement request (staff)',
+        steps: [
+          'Open Reimbursements and click “+ New Request”.',
+          'Enter the expense title, choose a category, and enter the amount and expense date.',
+          'Add a short description and attach the receipt or bill.',
+          'Click “Submit request”. It appears as Pending.',
+        ],
+      },
+      {
+        task: 'Review a request (admin)',
+        steps: [
+          'Open Reimbursements and click the “Pending” filter.',
+          'Click a request to see its details and receipt.',
+          'Click “Approve” (with an optional comment), or “Reject” and type the reason.',
+        ],
+      },
+      {
+        task: 'Record the payment (admin)',
+        steps: ['Open an Approved request and click “Mark as Paid”.', 'Enter the paid date, payment mode and an optional reference (UTR / cheque no.).', 'Confirm. The staff member sees it as Paid.'],
+      },
+      {
+        task: 'File a request for a staff member (admin)',
+        steps: ['Click “+ New Request”.', 'Choose the staff member, fill in the expense details and attach the receipt.', 'Submit. The history shows it was filed by the admin on their behalf.'],
+      },
+      {
+        task: 'See the reimbursement report (admin)',
+        steps: ['Open the “Reports” tab.', 'Set filters such as date range or staff member.', 'Read the totals and breakdowns, then use “Export CSV” or “Print report” if needed.'],
+      },
+    ],
+  },
+
   // ───────────────────────── Operations ─────────────────────────
   {
     id: 'documents',
@@ -845,7 +900,7 @@ export const GUIDE_MODULES: GuideModule[] = [
     what: 'Add your own values to the ERP’s dropdown lists when the value you need is not there.',
     why: ['Fit the ERP to the way your firm works, for example a new payment mode or document category.'],
     how: [
-      'Lists that accept custom values include: payment mode, document category, visit type, material quality, material supply type, agreement section, employment type, gender, blood group, and the gallery tags (BHK, plot type, structure type, usage, floors, built-up area, interior/exterior).',
+      'Lists that accept custom values include: payment mode, document category, visit type, material quality, material supply type, agreement section, employment type, gender, blood group, reimbursement category, and the gallery tags (BHK, plot type, structure type, usage, floors, built-up area, interior/exterior).',
       'Inside a supported dropdown, choose “+ Add new option…”, type the value and save. It is selected straight away and offered to everyone in the firm from then on.',
       'The Dropdown Options page lists all custom values by list. The admin can add or remove them there.',
       'Removing a value only stops it being offered. Records that already use it keep their value.',
@@ -892,7 +947,7 @@ export const GUIDE_MODULES: GuideModule[] = [
     what: 'A smaller menu with only the modules the admin allows.',
     why: ['Staff can do their daily work without seeing what they shouldn’t.'],
     how: [
-      'Possible menu items: Dashboard, Leads, Customers, Site Visits, Design Gallery, Vastu Shastra Rules, Office Expenses, My Salary and Notes.',
+      'Possible menu items: Dashboard, Leads, Customers, Site Visits, Design Gallery, Vastu Shastra Rules, Office Expenses, Reimbursements, My Salary and Notes.',
       'Each item shows only if the firm’s package includes it and the staff member has the matching permission.',
       'Amounts are hidden from staff who do not have “View Payments”.',
     ],

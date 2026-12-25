@@ -29,6 +29,7 @@ export type IconName =
   | 'message'
   | 'list'
   | 'book'
+  | 'refund'
 
 export interface NavItem {
   label: string
@@ -68,6 +69,7 @@ export const navByRole: Record<RoleCode, NavItem[]> = {
     { label: 'Payments & Accounting', to: '/admin/payments', icon: 'credit-card', featureKey: 'payments' },
     { label: 'Site Expenses', to: '/admin/expenses', icon: 'wallet', featureKey: 'expenses' },
     { label: 'Office Expenses', to: '/admin/office-expenses', icon: 'receipt', featureKey: 'officeExpenses' },
+    { label: 'Reimbursements', to: '/admin/reimbursements', icon: 'refund' },
     { label: 'Documents', to: '/admin/documents', icon: 'file-text', featureKey: 'documents' },
     { label: 'Scheduling', to: '/admin/scheduling', icon: 'calendar', featureKey: 'scheduling' },
     { label: 'Website Content', to: '/admin/website', icon: 'globe', featureKey: 'websiteContent' },
@@ -95,6 +97,7 @@ export const navByRole: Record<RoleCode, NavItem[]> = {
       featureKey: 'officeExpenses',
       staffPermissionKey: 'manageOfficeExpenses',
     },
+    { label: 'Reimbursements', to: '/staff/reimbursements', icon: 'refund' },
     { label: 'My Salary', to: '/staff/my-salary', icon: 'banknote', featureKey: 'staffSalary' },
     { label: 'Notes', to: '/staff/notes', icon: 'message', staffPermissionKey: 'viewNotes' },
   ],

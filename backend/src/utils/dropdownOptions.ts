@@ -22,6 +22,7 @@ export const DROPDOWN_LISTS: Record<string, string> = {
   floors: 'Floors',
   sqftRange: 'Built-up area',
   viewType: 'Interior / Exterior',
+  reimbursementCategory: 'Reimbursement category',
 }
 
 export const MAX_OPTION_LENGTH = 50
