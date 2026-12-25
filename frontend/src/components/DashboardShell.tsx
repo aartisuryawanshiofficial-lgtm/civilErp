@@ -6,6 +6,7 @@ import { navByRole } from '../data/navigation'
 import { initials } from '../lib/firms'
 import { listLeads } from '../lib/leads'
 import InstallAppMenu from './InstallAppMenu'
+import GlobalSearch from './GlobalSearch'
 import Sidebar from './Sidebar'
 
 const PLATFORM_COLOR = '#4338ca'
@@ -81,6 +82,20 @@ export default function DashboardShell({ title, children }: DashboardShellProps)
         items={items}
         open={mobileNavOpen}
         onClose={() => setMobileNavOpen(false)}
+        renderSearch={
+          user
+            ? (variant) => (
+                <GlobalSearch
+                  items={items}
+                  userId={user.id}
+                  brandColor={brandColor}
+                  // Desktop copy answers Ctrl/⌘+K and "/"; the mobile drawer's copy is used by tapping.
+                  hotkeys={variant === 'desktop'}
+                  onNavigate={() => setMobileNavOpen(false)}
+                />
+              )
+            : undefined
+        }
       />
 
       <div className="flex min-w-0 flex-1 flex-col">

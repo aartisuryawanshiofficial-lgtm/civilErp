@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import DashboardShell from '../components/DashboardShell'
 import Badge from '../components/Badge'
 import CustomerFormModal from '../components/CustomerFormModal'
@@ -47,12 +47,20 @@ const paymentModes: PaymentMode[] = ['Cash', 'UPI', 'Bank Transfer', 'Cheque', '
 const visitTypes: VisitType[] = ['Site Visit', 'Client Meeting', 'Inspection']
 
 type Tab = 'overview' | 'agreement' | 'documents' | 'payments' | 'visits'
+const isTab = (v: string | null): v is Tab => v === 'overview' || v === 'agreement' || v === 'documents' || v === 'payments' || v === 'visits'
 
 export default function CustomerDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { user } = useAuth()
-  const [tab, setTab] = useState<Tab>('overview')
+  // ?tab=payments|documents|visits|agreement opens that tab directly (used by
+  // the Global Search); without it the page opens on Overview as before.
+  const [searchParams] = useSearchParams()
+  const tabParam = searchParams.get('tab')
+  const [tab, setTab] = useState<Tab>(isTab(tabParam) ? tabParam : 'overview')
+  useEffect(() => {
+    if (isTab(tabParam)) setTab(tabParam)
+  }, [tabParam, id])
   const [showEdit, setShowEdit] = useState(false)
   const [showDeleteCustomer, setShowDeleteCustomer] = useState(false)
   const [receiptFor, setReceiptFor] = useState<Payment | null>(null)

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import Icon from './Icon'
 import FirmLogo from './FirmLogo'
@@ -10,6 +11,9 @@ interface SidebarProps {
   items: NavItem[]
   open: boolean
   onClose: () => void
+  // Global Search, shown at the top of the menu, directly above Dashboard.
+  // Called once per copy of the sidebar (desktop / mobile drawer).
+  renderSearch?: (variant: 'desktop' | 'mobile') => ReactNode
 }
 
 function hexToRgba(hex: string, alpha: number): string {
@@ -21,8 +25,8 @@ function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
-export default function Sidebar({ brandName, brandColor, logoUrl, items, open, onClose }: SidebarProps) {
-  const content = (
+export default function Sidebar({ brandName, brandColor, logoUrl, items, open, onClose, renderSearch }: SidebarProps) {
+  const content = (variant: 'desktop' | 'mobile') => (
     <>
       <div className="flex items-center gap-3 px-5 py-5" style={{ borderBottom: `1px solid ${hexToRgba(brandColor, 0.12)}` }}>
         <div className="shrink-0 rounded-xl p-0.5" style={{ boxShadow: `0 0 0 2px ${hexToRgba(brandColor, 0.15)}` }}>
@@ -37,6 +41,7 @@ export default function Sidebar({ brandName, brandColor, logoUrl, items, open, o
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        {renderSearch && <div className="mb-3">{renderSearch(variant)}</div>}
         {items.map((item) =>
           item.disabled || !item.to ? (
             <div
@@ -103,7 +108,7 @@ export default function Sidebar({ brandName, brandColor, logoUrl, items, open, o
     <>
       {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white md:flex">
-        {content}
+        {content('desktop')}
       </aside>
 
       {/* Mobile drawer */}
@@ -124,7 +129,7 @@ export default function Sidebar({ brandName, brandColor, logoUrl, items, open, o
             open ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
-          {content}
+          {content('mobile')}
         </aside>
       </div>
     </>
